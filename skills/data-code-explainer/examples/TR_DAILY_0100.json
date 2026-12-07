@@ -1,0 +1,8 @@
+{
+  "name": "TR_DAILY_0100",
+  "properties": {
+    "type": "ScheduleTrigger",
+    "typeProperties": { "recurrence": { "frequency": "Day", "interval": 1, "startTime": "2026-01-01T01:00:00", "timeZone": "Israel Standard Time" } },
+    "pipelines": [ { "pipelineReference": { "referenceName": "PL_NIGHTLY_LOANS", "type": "PipelineReference" } } ]
+  }
+}

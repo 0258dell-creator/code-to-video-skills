@@ -1,0 +1,788 @@
+{
+ "audience": "both",
+ "techLabel": "FOR DEVELOPERS",
+ "exampleLabel": "לדוגמה",
+ "credit": "DEMO · fictional bank · fictional data",
+ "fileName": "bank_loans_tech_story",
+ "theme": "tech",
+ "scenes": [
+  {
+   "type": "title",
+   "duration": 8,
+   "layout": "scatter",
+   "visAt": 0.6,
+   "kicker": "הסיפור של הנתון · מקצה לקצה",
+   "headline": "מקובץ בלילה ==ללוח בקרה== בבוקר",
+   "body": "שש טכנולוגיות, תהליך אחד: איך מנהלת סניף בבנק יודעת **למי להתקשר היום**",
+   "visual": [
+    {
+     "img": "factory",
+     "x": 270,
+     "y": 250,
+     "size": 160,
+     "rot": -7
+    },
+    {
+     "img": "bank",
+     "x": 540,
+     "y": 230,
+     "size": 140,
+     "rot": 6
+    },
+    {
+     "img": "cube",
+     "x": 220,
+     "y": 560,
+     "size": 150,
+     "rot": 5
+    },
+    {
+     "img": "dashboard",
+     "x": 500,
+     "y": 520,
+     "size": 190,
+     "rot": -4
+    }
+   ],
+   "code": [
+    "ADF PL_NIGHTLY_LOANS → SSIS PKG_LOAD_REPAYMENTS → Oracle STG.PRC_LOAD_LOAN_STG",
+    "→ Informatica m_load_customer_loans → SSAS Loans OLAP → Tableau Repayment Overview"
+   ],
+   "codeAt": 2.6,
+   "durShort": 6,
+   "say": "הסיפור של הנתון. איך מנהלת סניף בבנק יודעת, כבר בבוקר, למי להתקשר היום.",
+   "sayShort": "הסיפור של הנתון. איך מנהלת סניף בבנק יודעת, כבר בבוקר, למי להתקשר היום."
+  },
+  {
+   "type": "question",
+   "chapter": "השאלה העסקית",
+   "duration": 12,
+   "headline": "הכול מתחיל ==בשאלה של מנהלת הסניף==",
+   "persona": {
+    "img": "manager",
+    "label": "מנהלת סניף"
+   },
+   "question": "אילו לקוחות ==בפיגור בהחזר ההלוואה==, ואיזה בנקאי ==צריך עזרה== החודש?",
+   "decisions": [
+    "למי מתקשרים היום",
+    "איזה בנקאי לחזק",
+    "האם נגיע ליעד"
+   ],
+   "say": "הכול מתחיל בשאלה של מנהלת הסניף: אילו לקוחות בפיגור בהחזר ההלוואה, ואיזה בנקאי צריך עזרה החודש? התשובה עוזרת להחליט למי מתקשרים היום, איזה בנקאי לחזק, והאם נגיע ליעד.",
+   "durShort": 10,
+   "sayShort": "אילו לקוחות בפיגור בהחזר ההלוואה, ואיזה בנקאי צריך עזרה החודש?",
+   "buzz": [
+    "DataDriven",
+    "Insights"
+   ]
+  },
+  {
+   "type": "buzz",
+   "words": [
+    "DATA",
+    "PIPELINE",
+    "END-TO-END"
+   ],
+   "sub": "שש טכנולוגיות, תהליך אחד",
+   "ticker": "adf.pipeline('PL_NIGHTLY_LOANS').run()",
+   "duration": 3.2,
+   "durShort": 3
+  },
+  {
+   "type": "people",
+   "chapter": "מי משתמש בזה",
+   "duration": 13,
+   "headline": "שלושה צוותים, ==אותם נתונים==",
+   "people": [
+    {
+     "img": "manager",
+     "role": "מנהלי סניפים",
+     "sees": "לוח הבקרה: החזרים לפי סניף ובנקאים בסיכון",
+     "does": "==מתקשרים ללקוחות== ומחזקים בנקאים"
+    },
+    {
+     "img": "team",
+     "role": "מחלקת האשראי",
+     "sees": "רשימת לקוחות בפיגור ותשלומים שנדחו",
+     "does": "==מבררים כל החזר== שלא נקלט"
+    },
+    {
+     "img": "code",
+     "role": "צוות הדאטה",
+     "sees": "ניטור הריצות בענן והתראות על תקלות",
+     "does": "==מתקנים לפני הבוקר== כדי שהנתונים יהיו מוכנים"
+    }
+   ],
+   "cut": "full",
+   "say": "שלושה צוותים עובדים עם אותם נתונים: מנהלי הסניפים מתקשרים ללקוחות, מחלקת האשראי מבררת כל החזר שלא נקלט, וצוות הדאטה מתקן תקלות לפני הבוקר.",
+   "buzz": [
+    "SelfServiceBI",
+    "DataLiteracy"
+   ]
+  },
+  {
+   "type": "rules",
+   "chapter": "כללים עסקיים",
+   "duration": 14,
+   "headline": "הכללים ==שמסתתרים בקוד==",
+   "body": "אלה ההחלטות העסקיות שהקוד מיישם בכל לילה.",
+   "rules": [
+    {
+     "img": "check",
+     "text": "רק הלוואות ==פעילות או בהסדר== נכנסות לחישוב",
+     "tech": "PRC_LOAD_LOAN_STG · STATUS IN ('A','R')"
+    },
+    {
+     "img": "magnifier",
+     "text": "תשלום ==בלי הלוואה קיימת== לא נספר, הוא עובר לבדיקה",
+     "tech": "SSIS · LKP Loan Exists → STG_REPAYMENTS_ERR"
+    },
+    {
+     "img": "loan",
+     "text": "הלוואה שלא שולמה ==נשארת בדוח== עם אפס החזר",
+     "tech": "Informatica · JNR_LOAN_REPAYMENTS Master Outer"
+    },
+    {
+     "img": "warning",
+     "text": "לקוח ==בפיגור== = לפחות הלוואה אחת שההחזר שלה לא שולם",
+     "tech": "ARREARS_FLAG · [Customers In Arrears]"
+    }
+   ],
+   "cut": "full",
+   "say": "אלה הכללים העסקיים שמסתתרים בקוד. רק הלוואות פעילות או בהסדר נכנסות לחישוב. תשלום בלי הלוואה קיימת עובר לבדיקה. הלוואה שלא שולמה נשארת בדוח. ולקוח עם הלוואה אחת שלא שולמה מסומן בפיגור.",
+   "buzz": [
+    "BusinessRules",
+    "DataGovernance"
+   ]
+  },
+  {
+   "chapter": "המסלול",
+   "duration": 11,
+   "headline": "שש תחנות, ==כל אחת עם תפקיד==",
+   "body": "ADF מנצח על הלילה: מפעיל כל תחנה בתורה ובודק שהצליחה.",
+   "visual": [
+    {
+     "img": "factory",
+     "label": "Data Factory",
+     "size": 118
+    },
+    {
+     "op": "→"
+    },
+    {
+     "img": "package",
+     "label": "SSIS",
+     "size": 118
+    },
+    {
+     "op": "→"
+    },
+    {
+     "img": "procedure",
+     "label": "Oracle",
+     "size": 118
+    },
+    {
+     "op": "→"
+    },
+    {
+     "img": "link",
+     "label": "Informatica",
+     "size": 118
+    },
+    {
+     "op": "→"
+    },
+    {
+     "img": "cube",
+     "label": "קובייה",
+     "size": 118
+    },
+    {
+     "op": "→"
+    },
+    {
+     "img": "dashboard",
+     "label": "Tableau",
+     "size": 118,
+     "hl": true
+    }
+   ],
+   "durShort": 8,
+   "say": "הנתונים עוברים שש תחנות. דאטה פקטורי מנצח על הלילה: מפעיל כל תחנה בתורה ובודק שהצליחה.",
+   "buzz": [
+    "DataLineage",
+    "Orchestration"
+   ]
+  },
+  {
+   "chapter": "תחנה 1",
+   "duration": 11,
+   "tool": "Azure Data Factory",
+   "toolColor": "#0a84ff",
+   "headline": "01:00 · ADF ==מעיר את התהליך==",
+   "body": "טריגר מתוזמן מפעיל את הפייפליין. הקובץ היומי של ההחזרים מועתק מהבנק ==לאגם הנתונים== בענן.",
+   "visual": [
+    {
+     "img": "bank",
+     "label": "מערכת הליבה",
+     "tech": "core banking · SFTP"
+    },
+    {
+     "op": "→"
+    },
+    {
+     "img": "factory",
+     "label": "העתקה",
+     "tech": "Copy activity"
+    },
+    {
+     "op": "→"
+    },
+    {
+     "img": "lake",
+     "label": "אגם הנתונים",
+     "tech": "ADLS raw/repayments",
+     "hl": true
+    }
+   ],
+   "code": [
+    "pipeline PL_NIGHTLY_LOANS · trigger TR_DAILY_0100 (ScheduleTrigger)",
+    "Copy CP_REPAYMENTS_TO_LAKE: repayments_@{formatDateTime(pipeline().TriggerTime,'yyyyMMdd')}.csv",
+    "  source: SFTP core/out → sink: ADLS raw/repayments/ · validation: file exists, size > 0"
+   ],
+   "why": "הכול מתחיל ==באותה שעה, אוטומטית==, בלי שמישהו לוחץ על כפתור",
+   "durShort": 8,
+   "say": "תחנה ראשונה, באחת בלילה. דאטה פקטורי מעיר את התהליך: הוא מעתיק את קובץ ההחזרים של היום ממערכת הליבה של הבנק לאגם הנתונים בענן.",
+   "sayShort": "תחנה ראשונה: דאטה פקטורי מעתיק את קובץ ההחזרים לאגם הנתונים ומפעיל את התהליך.",
+   "buzz": [
+    "CloudETL",
+    "DataLake"
+   ]
+  },
+  {
+   "chapter": "תחנה 1",
+   "duration": 11,
+   "tool": "Azure Data Factory",
+   "toolColor": "#0a84ff",
+   "headline": "המנצח ==מפעיל כל תחנה== בתורה",
+   "body": "כל שלב רץ רק אם הקודם **הצליח**. תקלה? שני ניסיונות חוזרים, ואם לא עזר, ==התראה לצוות==.",
+   "visual": [
+    {
+     "img": "factory",
+     "label": "פייפליין"
+    },
+    {
+     "op": "→"
+    },
+    {
+     "img": "loop",
+     "label": "ניסיון חוזר",
+     "tech": "retry 2 · 5 min"
+    },
+    {
+     "op": "→"
+    },
+    {
+     "img": "email",
+     "label": "התראה לצוות",
+     "tech": "on Failed → Teams",
+     "hl": true
+    }
+   ],
+   "code": [
+    "Execute SSIS Package PKG_LOAD_REPAYMENTS → Script PRC_LOAD_LOAN_STG (Oracle)",
+    "→ Web WF_CUSTOMER_LOANS (Informatica) → Web PROCESS_LOANS_CUBE · dependsOn: Succeeded",
+    "retry 2, retryIntervalInSeconds 300 · on Failed → Web ALERT_DATA_TEAM"
+   ],
+   "why": "צוות הדאטה ==יודע על תקלה== לפני שמנהלת הסניף פותחת את המחשב",
+   "cut": "full",
+   "say": "דאטה פקטורי מפעיל כל תחנה בתורה, וכל שלב רץ רק אם הקודם הצליח. אם משהו נכשל, הוא מנסה שוב, ואם זה לא עוזר, הצוות מקבל התראה.",
+   "buzz": [
+    "Orchestration",
+    "Observability"
+   ]
+  },
+  {
+   "type": "buzz",
+   "words": [
+    "CLOUD",
+    "ORCHESTRATION"
+   ],
+   "sub": "פייפליין אחד שמנהל את כל הלילה",
+   "ticker": "status: Succeeded · 6/6 activities",
+   "duration": 2.8,
+   "durShort": 2.6,
+   "cut": "full"
+  },
+  {
+   "chapter": "תחנה 2",
+   "duration": 11,
+   "tool": "SSIS",
+   "toolColor": "#6b3fa0",
+   "headline": "קובץ ההחזרים ==נטען לאזור ההכנה==",
+   "body": "הקובץ מנוקה, נבדק שכל תשלום שייך להלוואה קיימת, ונכנס לטבלת ביניים.",
+   "visual": [
+    {
+     "img": "csv",
+     "label": "קובץ ההחזרים",
+     "tech": "repayments_<RunDate>.csv"
+    },
+    {
+     "op": "→"
+    },
+    {
+     "img": "package",
+     "label": "ניקוי ובדיקה",
+     "tech": "DFT Load Repayments"
+    },
+    {
+     "op": "→"
+    },
+    {
+     "img": "database",
+     "label": "טבלת ביניים",
+     "tech": "STG.STG_REPAYMENTS",
+     "hl": true
+    }
+   ],
+   "code": [
+    "Data Flow Task DFT Load Repayments:",
+    "FF_SRC Repayments → DER Clean → CSPL Valid → LKP Loan Exists → OLE_DST STG.STG_REPAYMENTS",
+    "DER Clean: UPPER(TRIM(CHANNEL)), ROUND(AMOUNT,2)"
+   ],
+   "why": "בלי ההחזרים של היום אי אפשר לדעת ==מי בפיגור==",
+   "durShort": 8,
+   "say": "תחנה שנייה. קובץ ההחזרים נבדק, מנוקה ונטען לאזור ההכנה. בלי זה אי אפשר לדעת מי בפיגור.",
+   "sayShort": "תחנה שנייה: קובץ ההחזרים נבדק ונטען לאזור ההכנה.",
+   "buzz": [
+    "Ingestion",
+    "Staging"
+   ]
+  },
+  {
+   "chapter": "תחנה 2",
+   "duration": 11,
+   "tool": "SSIS",
+   "toolColor": "#6b3fa0",
+   "headline": "שורות פגומות ==לא נעלמות==",
+   "body": "תשלום בלי הלוואה או בסכום שלילי נשמר בטבלת שגיאות, ומחלקת האשראי מטפלת בו.",
+   "visual": [
+    {
+     "img": "funnel",
+     "label": "בדיקה"
+    },
+    {
+     "op": "→"
+    },
+    {
+     "img": "check",
+     "label": "תקינות"
+    },
+    {
+     "img": "trash",
+     "label": "טבלת שגיאות",
+     "tech": "STG.STG_REPAYMENTS_ERR"
+    },
+    {
+     "img": "team",
+     "label": "מחלקת האשראי",
+     "hl": true
+    }
+   ],
+   "code": [
+    "Conditional Split CSPL Valid · Invalid: ISNULL(LOAN_ID) || AMOUNT_ILS <= 0",
+    "Lookup LKP Loan Exists · No Match → STG.STG_REPAYMENTS_ERR",
+    "Row Count → User::ErrRows (returned to Data Factory)"
+   ],
+   "why": "כל שקל ==נבדק, ולא הולך לאיבוד==",
+   "cut": "full",
+   "say": "תשלום בלי הלוואה, או בסכום שלילי, לא נעלם. הוא נשמר בטבלת שגיאות, ומחלקת האשראי מטפלת בו.",
+   "buzz": [
+    "DataQuality",
+    "Observability"
+   ]
+  },
+  {
+   "chapter": "תחנה 3",
+   "duration": 11,
+   "tool": "Oracle PL/SQL",
+   "toolColor": "#c74634",
+   "headline": "ההלוואות ==מתעדכנות== ממערכת הליבה",
+   "body": "רק הלוואות פעילות או בהסדר ששונו מאתמול. חדשה **נוספת**, קיימת **מתעדכנת**.",
+   "visual": [
+    {
+     "img": "bank",
+     "label": "מערכת ההלוואות",
+     "tech": "CORE.LOANS"
+    },
+    {
+     "op": "→"
+    },
+    {
+     "img": "merge",
+     "label": "חדשות ושינויים"
+    },
+    {
+     "op": "→"
+    },
+    {
+     "img": "database",
+     "label": "הלוואות להכנה",
+     "tech": "STG.STG_LOANS",
+     "hl": true
+    }
+   ],
+   "code": [
+    "MERGE INTO STG.STG_LOANS t USING (SELECT ... FROM CORE.LOANS l",
+    "  WHERE l.STATUS IN ('A','R') AND l.UPDATE_DATE >= p_run_date - 1) s",
+    "WHEN MATCHED THEN UPDATE ... WHEN NOT MATCHED THEN INSERT ..."
+   ],
+   "why": "הדוח ==משקף את המצב העדכני== של כל הלוואה",
+   "durShort": 8,
+   "say": "תחנה שלישית. ההלוואות מתעדכנות ממערכת הליבה: הלוואה חדשה נוספת, וקיימת מתעדכנת.",
+   "sayShort": "תחנה שלישית: ההלוואות מתעדכנות ממערכת הליבה.",
+   "buzz": [
+    "IncrementalLoad",
+    "Upsert"
+   ]
+  },
+  {
+   "chapter": "תחנה 3",
+   "duration": 11,
+   "tool": "Oracle PL/SQL",
+   "toolColor": "#c74634",
+   "headline": "הלוואה שנפרעה ==נסגרת, לא נמחקת==",
+   "body": "כך נשמרת ההיסטוריה. כל ריצה נרשמת ביומן, ובתקלה שום דבר לא נשמר חלקית.",
+   "visual": [
+    {
+     "img": "loan",
+     "label": "נפרעה במלואה"
+    },
+    {
+     "op": "→"
+    },
+    {
+     "img": "check",
+     "label": "סטטוס: סגורה"
+    },
+    {
+     "op": "+"
+    },
+    {
+     "img": "log",
+     "label": "יומן ריצות",
+     "tech": "STG.ETL_LOG",
+     "hl": true
+    }
+   ],
+   "code": [
+    "UPDATE STG.STG_LOANS SET STATUS = 'C', CLOSED_DATE = p_run_date",
+    "EXCEPTION WHEN OTHERS THEN ROLLBACK; -- log 'FAILED' + SQLERRM",
+    "INSERT INTO STG.ETL_LOG ... ; COMMIT; RAISE;"
+   ],
+   "why": "אפשר תמיד ==לבדוק מה היה== בכל תאריך",
+   "cut": "full",
+   "say": "הלוואה שנפרעה נסגרת ולא נמחקת, כך שההיסטוריה נשמרת. וכל ריצה נרשמת ביומן.",
+   "buzz": [
+    "AuditTrail",
+    "SoftDelete"
+   ]
+  },
+  {
+   "chapter": "תחנה 4",
+   "duration": 12,
+   "tool": "Informatica",
+   "toolColor": "#1d2b53",
+   "headline": "02:00 · נבנית ==שורה אחת לכל לקוח==",
+   "body": "הלוואות, לקוחות והחזרים מתחברים, מקבלים בנקאי וסניף, ומסוכמים ללקוח.",
+   "visual": [
+    {
+     "img": "loan",
+     "label": "הלוואות"
+    },
+    {
+     "op": "+"
+    },
+    {
+     "img": "customer",
+     "label": "לקוחות"
+    },
+    {
+     "op": "+"
+    },
+    {
+     "img": "money",
+     "label": "החזרים"
+    },
+    {
+     "op": "→"
+    },
+    {
+     "img": "sigma",
+     "label": "דנה כהן",
+     "hl": true
+    }
+   ],
+   "note": "דנה: 2 הלוואות · החזר חודשי 2,600 ₪ · שילמה 1,600 ₪ ← ==61.5% החזר==",
+   "code": [
+    "m_load_customer_loans: JNR_LOAN_CUSTOMER → JNR_LOAN_REPAYMENTS (Master Outer)",
+    "→ LKP_BANKERS → EXP_ENRICH → FIL_VALID_LOANS → AGG_BY_CUSTOMER",
+    "→ EXP_FINAL → FACT_CUSTOMER_LOANS"
+   ],
+   "why": "==לקוח אחד, מספר אחד== במקום הלוואות מפוזרות",
+   "durShort": 8,
+   "say": "תחנה רביעית, בשתיים בלילה. הלוואות, לקוחות והחזרים מתחברים לשורה אחת לכל לקוח. דנה כהן, למשל, שילמה אלף שש מאות שקל מתוך אלפיים ושש מאות.",
+   "sayShort": "תחנה רביעית: נבנית שורה אחת לכל לקוח, עם כמה החזיר מתוך כמה.",
+   "buzz": [
+    "ETL",
+    "SingleSourceOfTruth"
+   ]
+  },
+  {
+   "chapter": "תחנה 5",
+   "duration": 12,
+   "tool": "SSAS",
+   "toolColor": "#2b6cb0",
+   "headline": "04:00 · הקובייה ==מחשבת מראש== כל צירוף",
+   "body": "החזר חודשי, תשלומים ולקוחות מוכנים לפי סניף, בנקאי, לקוח וחודש. כל שאלה נענית בשנייה.",
+   "visual": [
+    {
+     "img": "warehouse",
+     "label": "מחסן הנתונים",
+     "tech": "FACT_CUSTOMER_LOANS"
+    },
+    {
+     "op": "→"
+    },
+    {
+     "img": "cube",
+     "label": "קוביית ההחזרים",
+     "tech": "Loan Repayments",
+     "hl": true
+    },
+    {
+     "op": "+"
+    },
+    {
+     "img": "hierarchy",
+     "label": "סניף ← בנקאי"
+    }
+   ],
+   "code": [
+    "Measure Group Repayments: SUM(MONTHLY_INSTALLMENT), SUM(TOTAL_PAID), DistinctCount(CUSTOMER_ID)",
+    "Hierarchy [Branch Network].[Branch - Banker] · [Date].[Calendar]",
+    "Partition Repayments_Current · MOLAP · last 24 months · ProcessFull 04:00"
+   ],
+   "why": "מנהלים לא מחכים לשאילתות, ==התשובה מיידית==",
+   "cut": "full",
+   "say": "תחנה חמישית, בארבע לפנות בוקר. הקובייה מחשבת מראש כל צירוף, כך שכל שאלה נענית בשנייה.",
+   "buzz": [
+    "OLAP",
+    "PreAggregation"
+   ]
+  },
+  {
+   "chapter": "תחנה 5",
+   "duration": 11,
+   "tool": "SSAS",
+   "toolColor": "#2b6cb0",
+   "headline": "==אחוז ההחזר== מחושב בכל רמה",
+   "body": "אותה נוסחה עובדת על סניף שלם, על בנקאי אחד או על לקוח בודד.",
+   "visual": [
+    {
+     "img": "hierarchy",
+     "label": "סניף · בנקאי · לקוח"
+    },
+    {
+     "op": "→"
+    },
+    {
+     "img": "calculator",
+     "label": "שולם ÷ החזר חודשי"
+    },
+    {
+     "op": "→"
+    },
+    {
+     "img": "chart",
+     "label": "אחוז החזר",
+     "hl": true
+    }
+   ],
+   "note": "סניף צפון: **93%**\nיוסי לוי: **81%**\nדנה כהן: ==61.5%==",
+   "code": [
+    "CREATE MEMBER CURRENTCUBE.[Measures].[Repayment Rate] AS",
+    "  IIF([Measures].[Total Installment] = 0, NULL, [Measures].[Total Paid] / [Measures].[Total Installment])",
+    "[Customers In Arrears] = COUNT(FILTER([Customer].[Customer].MEMBERS, [Unpaid Loans] > 0))"
+   ],
+   "why": "==אותה הגדרה== של אחוז החזר בכל הבנק",
+   "durShort": 8,
+   "say": "אחוז ההחזר מחושב בכל רמה: לסניף, לבנקאי וללקוח, ותמיד באותה הגדרה.",
+   "sayShort": "תחנה חמישית: הקובייה מחשבת את אחוז ההחזר לכל סניף, בנקאי ולקוח.",
+   "buzz": [
+    "SemanticLayer",
+    "KPI"
+   ]
+  },
+  {
+   "chapter": "תחנה 6",
+   "duration": 11,
+   "tool": "Tableau",
+   "toolColor": "#e97627",
+   "headline": "מנהלת הסניף ==רואה את התמונה==",
+   "body": "לוח בקרה אחד עם שלוש תצוגות: החזרים לפי סניף, בנקאים בסיכון ומגמה חודשית.",
+   "visual": [
+    {
+     "img": "cube",
+     "label": "קוביית ההחזרים"
+    },
+    {
+     "op": "→"
+    },
+    {
+     "img": "dashboard",
+     "label": "Repayment Overview",
+     "tech": "Repayment_Dashboard.twb",
+     "hl": true
+    }
+   ],
+   "code": [
+    "Datasource: msolap · Loans OLAP / Loan Repayments (live)",
+    "Dashboard Repayment Overview = Repayments by Branch + Bankers At Risk + Repayment Trend"
+   ],
+   "why": "המנהלת רואה ==בדקה אחת== איפה הבעיה",
+   "cut": "full",
+   "say": "תחנה שישית. בבוקר, מנהלת הסניף פותחת לוח בקרה ורואה בדקה אחת איפה הבעיה.",
+   "buzz": [
+    "Dashboard",
+    "SelfService"
+   ]
+  },
+  {
+   "chapter": "תחנה 6",
+   "duration": 12,
+   "tool": "Tableau",
+   "toolColor": "#e97627",
+   "headline": "==יעד החזר== שהמנהלת קובעת",
+   "body": "המנהלת מזיזה את היעד, והסניפים שמתחתיו נצבעים. לחיצה על סניף מציגה את הבנקאים שלו.",
+   "visual": [
+    {
+     "img": "parameter",
+     "label": "יעד: 95%"
+    },
+    {
+     "op": "→"
+    },
+    {
+     "img": "calculator",
+     "label": "פער מהיעד"
+    },
+    {
+     "op": "→"
+    },
+    {
+     "img": "warning",
+     "label": "מתחת ליעד",
+     "hl": true
+    }
+   ],
+   "note": "יעד 95% · סניף צפון 93% ← ==מתחת ליעד==",
+   "code": [
+    "[Below Target] = [Measures].[Repayment Rate] < [Parameters].[Parameter 1]",
+    "[Gap To Target] = ZN([Total Installment]) * [Parameter 1] - ZN([Total Paid])",
+    "Action: on-select Repayments by Branch → filter Bankers At Risk"
+   ],
+   "why": "מתמקדים ==בסניפים שצריכים עזרה== עכשיו",
+   "durShort": 8,
+   "say": "המנהלת קובעת יעד החזר, והסניפים שמתחתיו נצבעים. לחיצה על סניף מציגה את הבנקאים שלו.",
+   "sayShort": "תחנה שישית: המנהלת רואה בלוח הבקרה אילו סניפים מתחת ליעד.",
+   "buzz": [
+    "WhatIf",
+    "DrillDown"
+   ]
+  },
+  {
+   "type": "buzz",
+   "words": [
+    "SINGLE SOURCE",
+    "OF TRUTH"
+   ],
+   "sub": "הגדרה אחת לכל מדד, בכל הבנק",
+   "ticker": "kpi.validate()",
+   "duration": 2.8,
+   "durShort": 2.6
+  },
+  {
+   "type": "kpi",
+   "chapter": "המדדים",
+   "duration": 15,
+   "headline": "שלושה מדדים ==שכולם מדברים עליהם==",
+   "kpis": [
+    {
+     "name": "אחוז החזר",
+     "value": "93%",
+     "definition": "כמה מההחזר החודשי **באמת שולם**",
+     "formula": "סכום ששולם ÷ החזר חודשי",
+     "owner": "מנהל האשראי",
+     "target": "95%",
+     "color": "#2ec4b6",
+     "tech": "[Measures].[Repayment Rate]"
+    },
+    {
+     "name": "לקוחות בפיגור",
+     "value": "37",
+     "definition": "לקוחות עם **לפחות הלוואה אחת** שלא שולמה",
+     "formula": "ספירת לקוחות עם הלוואות שלא שולמו",
+     "owner": "מנהלי סניפים",
+     "color": "#ff6b6b",
+     "tech": "[Measures].[Customers In Arrears]"
+    },
+    {
+     "name": "פער מהיעד",
+     "value": "48,000 ₪",
+     "definition": "כמה כסף **חסר** כדי להגיע ליעד",
+     "formula": "החזר חודשי × יעד פחות שולם",
+     "owner": "מנהלת הסניף",
+     "target": "0 ₪",
+     "color": "#ffd23f",
+     "tech": "[Gap To Target]"
+    }
+   ],
+   "say": "שלושה מדדים שכולם מדברים עליהם. אחוז החזר: כמה מההחזר החודשי באמת שולם, היעד הוא תשעים וחמישה אחוז. לקוחות בפיגור: לקוחות עם לפחות הלוואה אחת שלא שולמה. ופער מהיעד: כמה כסף חסר כדי להגיע ליעד.",
+   "durShort": 11,
+   "sayShort": "אחוז החזר, לקוחות בפיגור ופער מהיעד: שלושה מדדים, הגדרה אחת לכולם.",
+   "buzz": [
+    "KPI",
+    "SingleSourceOfTruth"
+   ]
+  },
+  {
+   "type": "summary",
+   "duration": 13,
+   "kicker": "בשורה התחתונה",
+   "headline": "מה זה ==נותן לבנק==?",
+   "bullets": [
+    {
+     "img": "manager",
+     "text": "מנהלת הסניף ==יודעת למי להתקשר== כבר בבוקר"
+    },
+    {
+     "img": "target",
+     "text": "כולם מודדים ==את אותו אחוז החזר==, באותה הגדרה"
+    },
+    {
+     "img": "factory",
+     "text": "הלילה רץ ==אוטומטית בענן==, ותקלות מגיעות לצוות מיד"
+    }
+   ],
+   "durShort": 9,
+   "say": "בשורה התחתונה: מנהלת הסניף יודעת למי להתקשר כבר בבוקר, כולם מודדים את אותו אחוז החזר, והלילה רץ אוטומטית בענן, ותקלות מגיעות לצוות מיד.",
+   "sayShort": "בשורה התחתונה: יודעים בבוקר למי להתקשר, וכולם מודדים אותו דבר.",
+   "buzz": [
+    "DataDriven",
+    "Automation"
+   ]
+  }
+ ]
+}

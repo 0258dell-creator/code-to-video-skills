@@ -1,0 +1,160 @@
+{
+  "name": "PL_NIGHTLY_LOANS",
+  "properties": {
+    "description": "DEMO - fictional bank. Nightly loans pipeline: copy repayments file to the lake, then run the load chain.",
+    "parameters": {
+      "RunDate": {
+        "type": "string",
+        "defaultValue": "@formatDateTime(utcNow(),'yyyyMMdd')"
+      }
+    },
+    "activities": [
+      {
+        "name": "CP_REPAYMENTS_TO_LAKE",
+        "type": "Copy",
+        "policy": {
+          "retry": 2,
+          "retryIntervalInSeconds": 300,
+          "timeout": "0.01:00:00"
+        },
+        "typeProperties": {
+          "source": {
+            "type": "DelimitedTextSource"
+          },
+          "sink": {
+            "type": "DelimitedTextSink"
+          },
+          "validateDataConsistency": true
+        },
+        "inputs": [
+          {
+            "referenceName": "DS_SFTP_REPAYMENTS",
+            "type": "DatasetReference",
+            "parameters": {
+              "FileName": "@concat('repayments_', pipeline().parameters.RunDate, '.csv')"
+            }
+          }
+        ],
+        "outputs": [
+          {
+            "referenceName": "DS_ADLS_RAW_REPAYMENTS",
+            "type": "DatasetReference"
+          }
+        ]
+      },
+      {
+        "name": "RUN_PKG_LOAD_REPAYMENTS",
+        "type": "ExecuteSSISPackage",
+        "dependsOn": [
+          {
+            "activity": "CP_REPAYMENTS_TO_LAKE",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "policy": {
+          "retry": 1,
+          "retryIntervalInSeconds": 300
+        },
+        "typeProperties": {
+          "packageLocation": {
+            "packagePath": "Loans/LoadRepayments/PKG_LOAD_REPAYMENTS.dtsx",
+            "type": "SSISDB"
+          },
+          "packageParameters": {
+            "RunDate": {
+              "value": "@pipeline().parameters.RunDate"
+            }
+          }
+        }
+      },
+      {
+        "name": "RUN_PRC_LOAD_LOAN_STG",
+        "type": "Script",
+        "dependsOn": [
+          {
+            "activity": "RUN_PKG_LOAD_REPAYMENTS",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "linkedServiceName": {
+          "referenceName": "LS_ORACLE_DWH",
+          "type": "LinkedServiceReference"
+        },
+        "typeProperties": {
+          "scripts": [
+            {
+              "type": "NonQuery",
+              "text": "BEGIN STG.PRC_LOAD_LOAN_STG(TO_DATE('@{pipeline().parameters.RunDate}','YYYYMMDD')); END;"
+            }
+          ]
+        }
+      },
+      {
+        "name": "RUN_WF_CUSTOMER_LOANS",
+        "type": "WebActivity",
+        "dependsOn": [
+          {
+            "activity": "RUN_PRC_LOAD_LOAN_STG",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "typeProperties": {
+          "method": "POST",
+          "url": "@pipeline().globalParameters.InformaticaApi",
+          "body": {
+            "workflow": "wf_customer_loans"
+          }
+        }
+      },
+      {
+        "name": "PROCESS_LOANS_CUBE",
+        "type": "WebActivity",
+        "dependsOn": [
+          {
+            "activity": "RUN_WF_CUSTOMER_LOANS",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "typeProperties": {
+          "method": "POST",
+          "url": "@pipeline().globalParameters.CubeProcessApi",
+          "body": {
+            "database": "Loans OLAP",
+            "type": "ProcessFull"
+          }
+        }
+      },
+      {
+        "name": "ALERT_DATA_TEAM",
+        "type": "WebActivity",
+        "dependsOn": [
+          {
+            "activity": "RUN_PKG_LOAD_REPAYMENTS",
+            "dependencyConditions": [
+              "Failed"
+            ]
+          }
+        ],
+        "typeProperties": {
+          "method": "POST",
+          "url": "@pipeline().globalParameters.TeamsAlertWebhook",
+          "body": {
+            "text": "@concat('PL_NIGHTLY_LOANS failed. Run: ', pipeline().RunId)"
+          }
+        }
+      }
+    ],
+    "annotations": [
+      "loans",
+      "nightly"
+    ]
+  }
+}
