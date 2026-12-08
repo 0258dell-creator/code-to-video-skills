@@ -32,9 +32,18 @@ Export your mapping or workflow from Informatica (Repository Manager / Designer 
 
 Use invented or masked data in examples. Never share production data or real customer details.
 
+## What's in the film | מה יש בסרטון
+
+- Business layer: the question, the users, the business rules and the KPIs, on top of the technical flow
+- Optional "what they asked for vs. what they got" opening: a requirements document (Word / Excel / PDF / mail) and a screenshot of the delivered product, as a before / after wipe or a split screen
+- Motion graphics: shape transitions on every cut, kinetic typography, moving shapes
+- Beat-synced cuts and an original generated soundtrack in a current style (Future House, Trap, Afro House, Synthwave, Lo-fi)
+- Colour grade looks (clean, cinematic, neon, warm film, cool corporate)
+- Narration in Claude's voice, short / full cut, in-browser video download
+
 ## Example | דוגמה
 
-[`skills/data-code-explainer/examples`](skills/data-code-explainer/examples) holds a demo with a **fictional bank** and fictional data: an Azure Data Factory pipeline (`PL_NIGHTLY_LOANS.json`, `TR_DAILY_0100.json`), the story file (`story_bank.json`) and the finished film (`film_bank.html`, open it in Chrome or Edge).
+[`skills/data-code-explainer/examples`](skills/data-code-explainer/examples) holds a demo with a **fictional bank** and fictional data: an Azure Data Factory pipeline (`PL_NIGHTLY_LOANS.json`, `TR_DAILY_0100.json`), a requirements document (`requirements_loans_dashboard.docx`), screenshots of the old report and the new dashboard, the story file (`story_bank.json`) and the finished film (`film_bank.html`, open it in Chrome or Edge).
 
 ## License
 

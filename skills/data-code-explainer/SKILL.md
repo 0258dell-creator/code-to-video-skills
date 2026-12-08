@@ -1,6 +1,6 @@
 ---
 name: data-code-explainer
-description: Turn BI / data code into a tech-explainer style Hebrew video in one HTML file that tells the business story (question, users, business rules, KPIs, why each step matters) on top of the technical flow. Supports Azure Data Factory pipelines (JSON), Informatica PowerCenter XML, SSIS packages (.dtsx), Oracle PL/SQL procedures (.sql), OLAP cubes (SSAS multidimensional XMLA / .cube / .dim, SSAS Tabular .bim / TMSL, Oracle OLAP AWM XML) and Tableau workbooks (.twb / .twbx), alone or as one end-to-end chain. Yellow marker on key words, popping illustrations, sticky-note example, typed code window, narration, music, in-browser video download. Works with Claude alone.
+description: Turn BI / data code into a tech-explainer style Hebrew video in one HTML file that tells the business story (question, users, business rules, KPIs, why each step matters) on top of the technical flow. Supports Azure Data Factory pipelines (JSON), Informatica PowerCenter XML, SSIS packages (.dtsx), Oracle PL/SQL procedures (.sql), OLAP cubes (SSAS multidimensional XMLA / .cube / .dim, SSAS Tabular .bim / TMSL, Oracle OLAP AWM XML) and Tableau workbooks (.twb / .twbx), alone or as one end-to-end chain. Yellow marker on key words, popping illustrations, sticky-note example, typed code window, narration, music, in-browser video download. Works with Claude alone. Optionally opens with "what they asked for vs. what they got": a requirements document (Word, Excel, PDF, mail) and a screenshot of the delivered dashboard / report, shown as a before / after wipe.
 ---
 
 # Data code → explainer video (Hebrew, tech-explainer style)
@@ -47,6 +47,20 @@ From this, write down before the story:
 - **Business impact of failure**: what happens downstream if this process fails or is late (from error handling, alerts, schedules).
 
 Never invent owners, targets, volumes or money amounts as facts about the real business. Example values in notes and KPI cards are clearly illustrative and use invented numbers.
+
+### Optional: "what they asked for → what they got" (before / after opening)
+**Optional, off by default.** Add these scenes only when the user gave a request document and / or a screenshot of the result, or asked for them; otherwise the film starts with the title as usual, and never invent a request or a screenshot. Use it when the user gives you **the request** (a requirements document in any format: Word .docx, Excel .xlsx, PDF, an email, a Jira ticket, a text file, a pasted message) and/or **the result** (a screenshot of the delivered dashboard, report, screen or system). The film then opens with two scenes, before the technical story: `brief` (the request) and `beforeafter` (a wipe from the request to the screenshot, with each requirement ticked on the screenshot). Its purpose is also PR: showing the client and management what was asked and what was delivered.
+- **Read the request:** open the document with code (python-docx for .docx, openpyxl for .xlsx, pdfplumber / pypdf for PDF, plain text for mail). Extract 3-6 requirements, each one short line in the requester's own terms, with a `==marker==` on the key words; the requester's **role** (never a real name unless the user says to use it), a month / quarter, and the document type (`word` / `excel` / `email` / `pdf` / `ppt` / `jira` / `other`). Do not copy confidential details from the document (customer names, amounts, system names): the doc card shows a short title and the requirement lines only.
+- **Read the result:** look at the screenshot (open the image). Map each requirement to where it is answered on the screen and estimate that point as `x`,`y` = fractions of the image width / height (0-1, from the top-left). A requirement that cannot be seen on the screenshot (e.g. a click action) gets no `x`,`y`; say so to the user, or leave it out of `matches`.
+- **Privacy, always:** a real screenshot may show real data. Before using it, check it: real customer / employee names, ID numbers, account numbers, real amounts, server or user names. If there are any, either cover those areas with `masks` (rectangles in fractions: `[{"x":0.1,"y":0.3,"w":0.4,"h":0.2}]`, blurred in the film), or set `"redact":"all"` (the whole screenshot blurred: layout visible, numbers unreadable), or ask the user for a screenshot with demo data. Tell the user what you blurred. Never publish a film with real data on screen.
+- **Embed the screenshot** with code, never by hand: resize to at most 1600 px wide, save as JPEG quality ~80, base64-encode and put it in the scene as `"image":"data:image/jpeg;base64,..."`. Optional `"beforeImage"` (same format) replaces the request document on the "before" side, e.g. the old Excel report the new dashboard replaced.
+- Scenes:
+  - `{"type":"brief","chapter":"מה ביקשו","headline":"הכול התחיל ==במסמך דרישות==","body":"...","persona":{"img":"manager","label":"מנהלת אזור"},"doc":{"type":"word","title":"דרישה · לוח בקרה להחזרי הלוואות","from":"מנהלת אזור צפון","date":"מרץ 2026"},"requests":["לראות ==כל בוקר== את אחוז ההחזר לכל סניף", "..."],"say":"..."}`
+  - `{"type":"beforeafter","chapter":"מה קיבלו","headline":"ביקשו ==את זה==. קיבלו ==את זה==.","doc":{...same...},"requests":[...same...],"image":"data:image/jpeg;base64,...","matches":[{"text":"אחוז החזר ==לכל סניף==","x":0.86,"y":0.31}, "..."],"stamp":"נמסר ✓","masks":[],"say":"..."}`
+  - Optional: `"beforeLabel"` / `"afterLabel"` (default "לפני · מה ביקשו" / "אחרי · מה קיבלו"), `"r"` per match (circle radius as a fraction of the width, default 0.035), `"grade"` (the screenshot scene uses the `clean` look by default so the screenshot stays sharp).
+  - **Split screen** (`"mode":"split"`): the two sides next to each other instead of a wipe: BEFORE on the right, AFTER on the left (Hebrew reading order), a "←" badge between them, and comparison rows under them that turn the change into words: `"compare":[{"label":"כל כמה זמן","before":"פעם בחודש","after":"כל בוקר"},{"label":"זמן הכנה","before":"כיומיים עבודה ידנית","after":"אוטומטי"}]` (1-3 rows; the old value is crossed out in red, the new one gets a yellow marker). Best with `"beforeImage"` = a screenshot of the old way (the manual Excel, the old report or screen) next to `"image"` = the new product; without `beforeImage` the right side shows the request document. `matches` with `x`,`y` still draw circles on the AFTER side. Optional `"beforeMasks"` / `"beforeRedact"` blur the old screenshot. Use the wipe to show "this is what was asked → this is what was delivered", and the split screen to show "the old way vs. the new way". Only put in `compare` facts the user gave or the documents state; if a number (hours, days) is not known, use words ("ידני" → "אוטומטי") or ask.
+- Place them first (before the title), or put `beforeafter` again near the end as the payoff. Narration: the request in one sentence, then "and this is what they got", then hand over to the story of how the data gets there.
+- Check the frame after building: circles on the right spots, no real data readable.
 
 ## Step 1. Read the code
 
@@ -154,7 +168,7 @@ Business scene types:
 Every step scene can also take `"why": "..."`: a green "למה זה חשוב?" callout under the body (one line, with a `==marker==`). Use it on every main step: it is the business reason the step exists. The labels can be changed with `"whyLabel"` and `"decisionsLabel"` at the top level of the JSON.
 
 Story arc (one file or a chain):
-1. title → 2. question (the business question and the decisions) → 3. people (optional) → 4. rules (the business rules the code enforces) → 5. "המסלול" for a chain → 6. the stations / steps, each with `why`, a sticker equation, a note following the example and the code → 7. row and/or kpi (the numbers and how they are defined) → 8. summary (what the business gets).
+0. (optional, only if the user gave a request document / screenshot or asked for it) brief → beforeafter → 1. title → 2. question (the business question and the decisions) → 3. people (optional) → 4. rules (the business rules the code enforces) → 5. "המסלול" for a chain → 6. the stations / steps, each with `why`, a sticker equation, a note following the example and the code → 7. row and/or kpi (the numbers and how they are defined) → 8. summary (what the business gets).
 For a short single file, keep 2, 4, 6 and 7 at least.
 
 Illustrations (`img`): manager, team, target, bulb, book, factory (cloud pipeline / ADF), lake (data lake), bank, loan, database, csv, excel, table, policy, customer, agent, money, calendar, clock, night, link, merge, magnifier, funnel, calculator, sigma, loop, procedure, package, cube, hierarchy, dashboard, chart, parameter, warehouse, server, log, email, warning, check, shield, trash, gear, sparkle, branch, code. Pick by business meaning; for anything else draw a simple flat SVG (viewBox 0 0 200 200, navy #1d2b53 outlines width 6, flat fills from #2ec4b6 #ffd23f #ff6b6b #8b5cf6 #4cc9f0 #7bd389 #fff, no text or only short Latin text) and add it to `art`.
@@ -173,7 +187,7 @@ The template at the end of this skill is about 69K characters. Retyping it by ha
 ```python
 import json, re, hashlib, pathlib, os
 SKILL_PATH = None   # put the exact path here if you know it (installed SKILL.md or the attached .txt)
-EXPECTED = '0726b7043946bba8bc8c3b0e2e5d073f6420cd96341c1ad63e3a0f55a59c81a1'
+EXPECTED = '0b0fd1bfd332fbed2a13d0e44e2571f8712518971ac969c4b5cb12bbc2d3afe3'
 def template_of(text):
     m = re.search(r'~~~~html\r?\n(.*?)\r?\n~~~~', text, re.S)
     return m.group(1).replace('\r\n', '\n').rstrip() if m else None
@@ -219,6 +233,10 @@ Check before delivering: every `img` exists in the list or in `art`; numbers in 
 
 Open the film, move the mouse to show the controls, choose the audience and the version (מלאה / קצרה), then:
 - **"הורד וידאו"**: records picture, music, sound effects and embedded narration audio (`audio` per scene). The live Claude voice is not recorded, because a page cannot record that speech. Works everywhere, including inside Claude.
+- **Music style (סגנון מוזיקה):** the soundtrack is composed in code in a current short-video style: `future` (Future House, 124 BPM: four-on-the-floor kick, claps, offbeat bass and the chords "pumping" with the kick; default for the tech theme), `trap` (140 BPM: 808 bass with glide, snare on beat 3, fast hi-hats with rolls), `lofi` (84 BPM: swung soft drums, 7th-chord keys, vinyl hiss; default for paper), `synthwave` (100 BPM: big gated snare, running 16th-note bass), `afro` (Afro House, 122 BPM: shakers, percussion, syncopated bass) or `classic` (the earlier generic sound). All styles use 7th chords. Set it with the story's top-level `"genre"`, the URL `?genre=trap`, or the "מוזיקה" menu in the controls (it reloads the film, because the tempo changes the beat grid). Pick the style by audience: `future` / `trap` for energetic tech, `lofi` for calm business explainers, `synthwave` for retro-tech, `afro` for warm and upbeat. The music is original and generated, never copied from real songs.
+- **Motion graphics (showreel layer, on by default):** every cut is a shape transition that covers the frame and opens on the next scene, cycling `circle` (expanding circle with a ring reveal), `stripes` (diagonal panels), `blinds` (horizontal bars), `slide` (colour panels) and `diamond`; transitions sit on the beat (0.32 s each side of the cut). Headline words jump into place one by one with an overshoot (kinetic typography), and geometric shapes (rings, pluses, crosses, triangles, waves, dot grids) burst in from the edges at the start of each scene and keep floating in the margins. Set a scene's transition with `"trans":"circle"` (the one that leaves that scene); turn the whole layer off with the story's `"motion": false` or `?motion=0` (then the old fade-and-flash cut is used).
+- **Beat-synced cuts:** the engine snaps every scene length to the music's beat (round up to whole beats, and to the next half bar when that is at most one beat more), so every cut lands on a beat and most on a bar's downbeat; every pop-in (stickers, rules, KPIs, notes, chips) and its sound effect is snapped to the eighth-note grid, and scenes with drums get a light zoom pulse on each beat. `duration` / `durShort` are therefore minimums: the real length can be up to about one bar longer. Change the tempo with the story's top-level `"bpm"` (default: the music style's tempo).
+- **Color grade (מראה):** a final grading pass over every frame, also captured by "הורד וידאו": contrast / saturation, split toning (tinted highlights and lifted blacks), bloom / halation on bright parts, vignette and moving film grain. Looks: `clean` (נקי), `cinematic` (קולנועי, teal and orange), `neon` (ניאון), `film` (פילם חם), `cool` (קר ועסקי), `none`. Set it with the story's top-level `"grade"` (default `auto` = `neon` for the tech theme, `clean` for paper), the URL `?grade=film`, or the "מראה" menu in the controls. On a slow computer the grade lightens itself (drops bloom and grain, then turns off) so playback stays smooth; recording a video always uses the full grade. When the user asks for a look, offer 2-3 looks by name; if you can render frames, show the same frame in each look side by side and let the user pick.
 - **Narrator voice:** Claude's "אוורירי" (airy) voice - the user's choice; there is no voice menu. It plays when the film is open inside Claude (published artifact); the film asks for it again when the viewer presses play. Only if Claude's voice is not available in that viewer does it fall back to the computer's Hebrew voice (hover the "קריינות" button to see which voice is used), so the narration button is never dead when any voice exists. Recorded `audio` per scene overrides both.
 
 The button restarts the film and records in real time (keep the window in front), then shows a button that saves the MP4 (Chrome/Edge) or WebM. Tell the user these steps when you deliver the film.
@@ -271,6 +289,8 @@ canvas{width:100vw;height:56.25vw;max-height:100vh;max-width:177.78vh;display:bl
     <option value="paper">עיצוב בהיר</option>
   </select>
   <button id="bVoice" class="on">קריינות</button>
+  <select id="sGenre" title="סגנון מוזיקה"></select>
+  <select id="sGrade" title="מראה (color grade)"></select>
   <select id="sVoice" title="קול הקריין" style="display:none"><option value="auto">Claude · אוורירי</option></select>
   <button id="bMusic" class="on">מוזיקה</button>
   <button id="bRec" title="תמונה, מוזיקה וצלילים, בלי קריינות">הורד וידאו</button>
@@ -354,20 +374,28 @@ const ART={
  lake:S('<path d="M40 66c0-12 27-22 60-22s60 10 60 22v72c0 12-27 22-60 22s-60-10-60-22z" fill="#2a8fd0"/><ellipse cx="100" cy="66" rx="60" ry="22" fill="#9be1f8"/><path d="M56 100c10-8 20-8 30 0s20 8 30 0 20-8 30 0M56 126c10-8 20-8 30 0s20 8 30 0 20-8 30 0" fill="none" stroke="#fff" stroke-width="7"/><path d="M56 100c10-8 20-8 30 0s20 8 30 0 20-8 30 0M56 126c10-8 20-8 30 0s20 8 30 0 20-8 30 0" fill="none" stroke-width="2"/>')
 };
 const IMG={};let imgsReady=0,imgsTotal=0;
+function loadImg(key,src){imgsTotal++;const im=new Image();im.onload=()=>imgsReady++;im.onerror=()=>imgsReady++;im.src=src;IMG[key]=im;}
 function loadArt(key,svg){imgsTotal++;const im=new Image();im.onload=()=>imgsReady++;im.onerror=()=>imgsReady++;im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);IMG[key]=im;}
 for(const k in ART) loadArt(k,ART[k]);
 // custom inline SVGs written into the story
 (STORY.art||[]).forEach(a=>loadArt(a.id,a.svg));
 
 /* ================= timeline ================= */
-const appear=(lt,at,d=.5)=>easeOut((lt-at)/d);
+/* beat sync: every cut and every pop-in lands on the music's grid (eighth notes; cuts on beats, downbeats preferred) */
+const GENRES={future:{name:'Future House',bpm:124},trap:{name:'Trap',bpm:140},lofi:{name:'Lo-fi',bpm:84},synthwave:{name:'Synthwave',bpm:100},afro:{name:'Afro House',bpm:122},classic:{name:'קלאסי',bpm:112}};
+let GENRE=(location.search.match(/genre=([a-z]+)/)||[])[1]||STORY.genre||(THEME==='tech'?'future':'lofi');if(!GENRES[GENRE])GENRE='future';
+let GRID=0,SC0=0;
+const MOTION=STORY.motion!==false&&!/motion=0/.test(location.search); // motion-graphics layer: transitions, kinetic type, moving shapes
+const BA_AT=1.0,BA_WIPE=2.2; // before/after: the wipe starts at BA_AT and lasts BA_WIPE seconds; check marks follow // GRID = one eighth note in seconds; SC0 = start of the scene being drawn
+const snapG=x=>GRID?Math.round(x/GRID)*GRID:x;
+const appear=(lt,at,d=.5)=>easeOut((lt-(snapG(SC0+at)-SC0))/d);
 const VIS_AT=1.4;
 /* timeline: "full" = every scene; "short" = scenes without "cut":"full", using durShort / sayShort when given */
 let CUT=(location.search.match(/cut=(short|full)/)||[])[1]||STORY.cut||'full';
 let scenes=[],TOTAL=0;
 function narration(s,cut){return (cut==='short'&&s.sayShort)||s.say||[s.headline,s.body,s.question,s.why,...(s.type==='summary'?(s.bullets||[]).map(b=>b.text||b):[]),...(s.rules||[]).map(r=>r.text),...(s.kpis||[]).map(k=>k.name+': '+(k.definition||'')),...(s.people||[]).map(p=>p.role+': '+(p.does||''))].filter(Boolean).map(plain).join('. ');}
 function buildTimeline(cut){
-  CUT=cut;let T0=0;
+  CUT=cut;let T0=0;if(!GRID)GRID=60/(STORY.bpm||GENRES[GENRE].bpm)/2;const beat=GRID*2,bar=GRID*8;
   scenes=STORY.scenes.map((s,k)=>({...s,src:k})).filter(s=>cut==='full'||s.cut!=='full').map((s,i)=>{
     const words=(plain(s.headline)+' '+plain(s.body)).split(/\s+/).filter(Boolean).length;
     const items=(s.visual||[]);
@@ -375,11 +403,13 @@ function buildTimeline(cut){
     // the scene is at least as long as its narration (about 2.2 Hebrew words per second)
     const aDur=STORY.scenes[s.src]._aDur;
     const dur=s.type==='buzz'?((cut==='short'&&s.durShort)||s.duration||Math.max(2.2,(s.words||[]).length*0.9)):Math.max((cut==='short'&&s.durShort)||s.duration||clamp(words/2.3+2+items.length*0.35,6,16), aDur?aDur+1.0:sayWords/2.2+1.4);
-    const sc={...s,i,start:T0,dur,items,said};T0+=dur;return sc;
+    // cut on a beat: round up to whole beats, and up to the next half bar if it is close
+    let d2=Math.ceil(dur/beat-0.15)*beat;const hb=Math.ceil(d2/(bar/2))*(bar/2);if(hb-d2<=beat*1.01)d2=hb;
+    const sc={...s,i,start:T0,dur:Math.max(beat*2,d2),items,said};T0+=sc.dur;return sc;
   });
   TOTAL=T0;window.TOTAL=TOTAL;
   // sound events (pops) per scene
-  scenes.forEach(s=>{s.events=[];['rules','kpis','people','decisions'].forEach(k=>(s[k]||[]).forEach((it,j)=>s.events.push(s.start+1.3+j*(k==='decisions'?0.35:0.9))));(s.items||[]).forEach((it,k)=>s.events.push(s.start+(s.visAt??VIS_AT)+k*0.42));if(s.note)s.events.push(s.start+(s.noteAt??noteAtDefault(s)));});;try{musicPlan();}catch(e){}
+  scenes.forEach(s=>{s.events=[];const at0={rules:1.3,kpis:1.2,people:1.2,decisions:3.1,requests:1.8,matches:BA_AT+0.6,compare:2.2},stp={rules:0.9,kpis:0.9,people:0.9,decisions:0.35,requests:0.75,matches:0.8,compare:0.9};['rules','kpis','people','decisions','requests','matches','compare'].forEach(k=>(s[k]||[]).forEach((it,j)=>s.events.push(snapG(s.start+at0[k]+j*stp[k]))));(s.items||[]).forEach((it,k)=>s.events.push(snapG(s.start+(s.visAt??VIS_AT)+k*0.42)));if(s.note)s.events.push(snapG(s.start+(s.noteAt??noteAtDefault(s))));});;try{musicPlan();}catch(e){}
 }
 const sceneAt=t=>scenes.find(s=>t>=s.start&&t<s.start+s.dur)||scenes[scenes.length-1];
 function noteAtDefault(s){return (s.visAt??VIS_AT)+(s.items||[]).length*0.42+0.6;}
@@ -435,7 +465,9 @@ function drawText(str,xR,y,size,maxW,o){
       ctx.save();ctx.globalAlpha=a;font(size,tk.bold||tk.mark?900:(o.weight||400));
       ctx.fillStyle=tk.mark?(o.markInk||P.markInk):(tk.bold?(o.boldColor||o.color):o.color);ctx.textAlign='right';
       if(THEME==='tech'&&a<1&&!tk.mark){const g=(1-a)*size*0.12;ctx.globalAlpha=a*0.6;const c0=ctx.fillStyle;ctx.fillStyle='#ff2bd6';ctx.fillText(tk.w,R-tk.x-g,yy+(1-a)*size*0.35);ctx.fillStyle='#36e2ff';ctx.fillText(tk.w,R-tk.x+g,yy+(1-a)*size*0.35);ctx.fillStyle=c0;ctx.globalAlpha=a;}
-      ctx.fillText(tk.w,R-tk.x,yy+(1-a)*size*0.35);ctx.restore();
+      if(MOTION&&o.stagger&&a<1){const a2=clamp((o.lt-o.at-(k-1)*o.stagger)/0.45),sc=0.35+0.65*back(a2),cx=R-tk.x-(tk.ww||size)/2;
+        ctx.translate(cx,yy);ctx.rotate((1-a2)*-0.12);ctx.scale(sc,sc);ctx.translate(-cx,-yy);ctx.fillText(tk.w,R-tk.x,yy+(1-a2)*size*0.5);}
+      else ctx.fillText(tk.w,R-tk.x,yy+(1-a)*size*0.35);ctx.restore();
     });
   });
   return lines.length*lh;
@@ -689,6 +721,132 @@ function drawHeadlineBlock(s,lt){const R=W-120;drawText(s.headline,R,210,74,W-24
   const hl=layout(s.headline,74,W-240,900).length;let y=210+hl*74*1.12+8;
   if(s.body){drawText(s.body,R,y,36,W-380,{color:P.soft,boldColor:P.ink,lt,at:0.9,lh:1.35});y+=layout(s.body,36,W-380,400).length*48;}
   return y;}
+
+/* ================= request → delivered (before / after) ================= */
+const DOC_TYPES={word:{c:'#2b579a',l:'W'},excel:{c:'#217346',l:'X'},email:{c:'#0078d4',l:'@'},pdf:{c:'#d93025',l:'PDF'},ppt:{c:'#c43e1c',l:'P'},jira:{c:'#2684ff',l:'J'},other:{c:'#5b6478',l:'≡'}};
+STORY.scenes.forEach((sc,k)=>{if(sc.image)loadImg('shot'+k,sc.image);if(sc.beforeImage)loadImg('before'+k,sc.beforeImage);});
+function drawDocCard(x,y,w,h,doc,reqs,lt,at,k,full){
+  // a document page: coloured title bar like Word / Excel / mail, requirement lines with check boxes
+  const D=DOC_TYPES[(doc&&doc.type)||'word']||DOC_TYPES.other;doc=doc||{};
+  ctx.save();ctx.globalAlpha*=k;
+  ctx.shadowColor='rgba(0,0,0,.28)';ctx.shadowBlur=30;ctx.shadowOffsetY=12;rr(x,y,w,h,18);ctx.fillStyle='#ffffff';ctx.fill();ctx.shadowColor='transparent';
+  ctx.save();rr(x,y,w,h,18);ctx.clip();ctx.fillStyle=D.c;ctx.fillRect(x,y,w,64);
+  if((doc.type||'word')==='excel'){ctx.strokeStyle='#d8dee6';ctx.lineWidth=1.5;for(let yy=y+120;yy<y+h;yy+=62){ctx.beginPath();ctx.moveTo(x,yy);ctx.lineTo(x+w,yy);ctx.stroke();}
+    for(const xx of [x+w-70,x+110]){ctx.beginPath();ctx.moveTo(xx,y+64);ctx.lineTo(xx,y+h);ctx.stroke();}}
+  ctx.restore();
+  // badge + file name (LTR file names are drawn LTR)
+  rr(x+w-58,y+12,40,40,8);ctx.fillStyle='#ffffff';ctx.fill();ctx.fillStyle=D.c;font(D.l.length>1?16:24,900);ctx.textAlign='center';ctx.fillText(D.l,x+w-38,y+41);
+  ctx.fillStyle='#ffffff';font(24,800);ctx.textAlign='right';ctx.fillText(doc.title||'מסמך דרישות',x+w-74,y+42);
+  if(doc.from||doc.date){font(22,600);ctx.fillStyle='#5b6478';ctx.textAlign='right';ctx.fillText([doc.from&&('מאת: '+doc.from),doc.date].filter(Boolean).join('  ·  '),x+w-30,y+102);}
+  ctx.restore();
+  const n=reqs.length,gap=Math.min(86,(h-150)/Math.max(1,n));
+  reqs.forEach((r,i)=>{const kk=full?1:appear(lt,at+i*0.75,0.45);if(kk<=0)return;const yy=y+150+i*gap;
+    ctx.save();ctx.globalAlpha*=kk*k;rr(x+w-64,yy-30,34,34,7);ctx.lineWidth=3;ctx.strokeStyle='#5b6478';ctx.stroke();ctx.restore();
+    ctx.save();ctx.globalAlpha*=k;drawText(r,x+w-84,yy,30,w-130,full?{color:'#16181d',weight:600,lt:99,at:0,lh:1.25}:{color:'#16181d',weight:600,lt,at:at+i*0.75,stagger:0.03,markAt:at+i*0.75+0.5,lh:1.25});ctx.restore();});
+}
+function drawBrief(s,lt,t){
+  const y0=drawHeadlineBlock(s,lt);
+  const p=s.persona||{img:'manager',label:'הלקוח'};
+  drawSticker({...p},330,Math.max(y0+250,560),appear(lt,0.7,0.55),t,1,260);
+  const w=1120,x=W-120-w,y=Math.max(y0+30,330),h=H-y-90;
+  const k=appear(lt,0.9,0.55);if(k<=0)return;
+  ctx.save();ctx.translate(x+w/2,y+h/2);ctx.rotate((1-k)*0.05);ctx.scale(0.92+0.08*back(k),0.92+0.08*back(k));ctx.translate(-(x+w/2),-(y+h/2));
+  drawDocCard(x,y,w,h,s.doc,s.requests||[],lt,1.8,1,false);ctx.restore();
+}
+function drawShot(im,x,y,w,h,s){
+  // the screenshot, fitted inside the frame; masks and "redact" blur what must not be readable
+  if(!im||!im.naturalWidth){ctx.fillStyle='#1b2333';ctx.fillRect(x,y,w,h);return {x,y,w,h};}
+  const r=Math.min(w/im.naturalWidth,h/im.naturalHeight),dw=im.naturalWidth*r,dh=im.naturalHeight*r,dx=x+(w-dw)/2,dy=y+(h-dh)/2;
+  ctx.fillStyle=THEME==='tech'?'#0a1222':'#e9e6dc';ctx.fillRect(x,y,w,h);
+  ctx.save();if(s.redact==='all')ctx.filter='blur(5px)';ctx.drawImage(im,dx,dy,dw,dh);ctx.restore();
+  (s.masks||[]).forEach(m=>{ctx.save();ctx.beginPath();ctx.rect(dx+m.x*dw,dy+m.y*dh,m.w*dw,m.h*dh);ctx.clip();ctx.filter='blur(14px)';ctx.drawImage(im,dx,dy,dw,dh);ctx.restore();});
+  return {x:dx,y:dy,w:dw,h:dh};
+}
+function drawSplit(s,lt,t){
+  // split screen: BEFORE on the right, AFTER on the left (Hebrew reading order), comparison rows under them
+  drawText(s.headline||'==לפני== מול ==אחרי==',W-120,170,64,W-240,{color:P.ink,weight:900,lt,at:0.15,stagger:0.06,lh:1.1});
+  const cmp=s.compare||[],gap=70,pw=(W-240-gap)/2,ph=cmp.length?Math.min(440,H-250-90-cmp.length*78):H-250-110,py=250;
+  const xr=W-120-pw,xl=120;
+  const panel=(x,which,kIn,dir)=>{if(kIn<=0)return null;ctx.save();ctx.globalAlpha=kIn;ctx.translate(dir*(1-easeOut(kIn))*160,0);
+    ctx.shadowColor='rgba(0,0,0,.3)';ctx.shadowBlur=30;ctx.shadowOffsetY=12;rr(x,py,pw,ph,22);ctx.fillStyle=P.card;ctx.fill();ctx.shadowColor='transparent';
+    ctx.save();rr(x,py,pw,ph,22);ctx.clip();let box=null;
+    if(which==='before'){if(IMG['before'+s.src])box=drawShot(IMG['before'+s.src],x,py,pw,ph,{masks:s.beforeMasks,redact:s.beforeRedact});
+      else{ctx.fillStyle=THEME==='tech'?'#0b1428':'#efece3';ctx.fillRect(x,py,pw,ph);drawDocCard(x+30,py+30,pw-60,ph-60,s.doc,s.requests||[],lt,0,1,true);}
+      // the old way looks tired: slightly faded
+      ctx.fillStyle='rgba(20,24,40,.18)';ctx.fillRect(x,py,pw,ph);}
+    else box=drawShot(IMG['shot'+s.src],x,py,pw,ph,s);
+    ctx.restore();
+    rr(x,py,pw,ph,22);ctx.lineWidth=5;ctx.strokeStyle=which==='after'?P.yellow:'rgba(255,255,255,.55)';ctx.stroke();
+    font(28,900);const lab=which==='after'?(s.afterLabel||'אחרי'):(s.beforeLabel||'לפני'),tw=ctx.measureText(lab).width+44;
+    rr(x+pw-tw-18,py-24,tw,50,25);ctx.fillStyle=which==='after'?P.yellow:'#ffffff';ctx.fill();ctx.fillStyle='#16181d';ctx.textAlign='right';ctx.fillText(lab,x+pw-40,py+11);
+    ctx.restore();return box;};
+  panel(xr,'before',appear(lt,0.4,0.6),1);
+  const box=panel(xl,'after',appear(lt,1.1,0.6),-1);
+  // VS badge in the middle
+  const kv=appear(lt,1.6,0.4);if(kv>0){ctx.save();ctx.translate(W/2,py+ph/2);ctx.scale(back(kv),back(kv));ctx.beginPath();ctx.arc(0,0,50,0,7);ctx.fillStyle=P.yellow;ctx.fill();ctx.lineWidth=5;ctx.strokeStyle='#16181d';ctx.stroke();
+    ctx.fillStyle='#16181d';font(40,900);ctx.textAlign='center';ctx.fillText('←',0,13);ctx.restore();}
+  // numbered circles on the AFTER screenshot (optional)
+  (s.matches||[]).forEach((m,i)=>{if(!box||m.x==null)return;const kk=appear(lt,2.0+i*0.5,0.4);if(kk<=0)return;const px=box.x+m.x*box.w,py2=box.y+m.y*box.h,pr=(m.r||0.04)*box.w*back(kk);
+    ctx.save();ctx.globalAlpha=kk;ctx.beginPath();ctx.arc(px,py2,pr,0,7);ctx.lineWidth=5;ctx.strokeStyle=P.yellow;ctx.stroke();ctx.restore();});
+  // comparison rows: old value (crossed out) → new value (marker)
+  cmp.forEach((c,i)=>{const at=2.2+(s.matches||[]).length*0.5+i*0.9,kk=appear(lt,at,0.45);if(kk<=0)return;const y=py+ph+40+i*78;
+    ctx.save();ctx.globalAlpha=kk;ctx.translate(0,(1-easeOut(kk))*30);
+    rr(120,y,W-240,64,32);ctx.fillStyle=P.card;ctx.fill();ctx.lineWidth=2;ctx.strokeStyle=THEME==='tech'?'rgba(54,226,255,.35)':P.line;ctx.stroke();
+    // label in the middle
+    font(24,800);const lw=ctx.measureText(c.label||'').width+40;rr(W/2-lw/2,y+10,lw,44,22);ctx.fillStyle=THEME==='tech'?'rgba(54,226,255,.18)':'#e8f7f5';ctx.fill();ctx.fillStyle=P.ink;ctx.textAlign='center';ctx.fillText(c.label||'',W/2,y+41);
+    // before (right half), crossed out
+    font(30,700);ctx.textAlign='center';ctx.fillStyle=THEME==='tech'?'rgba(234,242,255,.6)':'#6b7280';const bx=xr+pw/2,bw=ctx.measureText(c.before||'').width;ctx.fillText(c.before||'',bx,y+43);
+    const sk=clamp((lt-at-0.3)/0.3);if(sk>0){ctx.strokeStyle='#ff5c7a';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(bx+bw/2+6,y+33);ctx.lineTo(bx+bw/2+6-(bw+12)*sk,y+33);ctx.stroke();}
+    ctx.restore();
+    // after (left half), with a marker
+    drawText('==' +plain(c.after)+'==',xl+pw/2+ctx.measureText(plain(c.after)).width/2+10,y+43,32,pw,{color:'#16181d',weight:900,lt,at:at+0.45,markAt:at+0.5,lh:1});
+  });
+  if(s.stamp){const at=2.6+(s.matches||[]).length*0.5+cmp.length*0.9,kk=appear(lt,at,0.4);if(kk>0){ctx.save();ctx.globalAlpha=kk;ctx.translate(xl+170,py+ph-70);ctx.rotate(-0.14);ctx.scale(1.6-0.6*back(kk),1.6-0.6*back(kk));
+    font(40,900);const tw=ctx.measureText(s.stamp).width+56;rr(-tw/2,-36,tw,72,12);ctx.fillStyle='rgba(255,255,255,.9)';ctx.fill();ctx.lineWidth=6;ctx.strokeStyle='#2ec4b6';ctx.stroke();ctx.fillStyle='#2ec4b6';ctx.textAlign='center';ctx.fillText(s.stamp,0,14);ctx.restore();}}
+}
+function drawBeforeAfter(s,lt,t){
+  if(s.mode==='split')return drawSplit(s,lt,t);
+  drawText(s.headline||'ביקשו ==את זה==. קיבלו ==את זה==.',W-120,170,64,W-240,{color:P.ink,weight:900,lt,at:0.15,stagger:0.06,lh:1.1});
+  const ms=s.matches||[],listW=ms.length?470:0;
+  const x=120+(listW?listW+40:0),y=250,w=W-120-x,h=Math.min(H-y-90,w*0.62);
+  const k=appear(lt,0.3,0.5);if(k<=0)return;
+  ctx.save();ctx.globalAlpha=k;
+  ctx.shadowColor='rgba(0,0,0,.3)';ctx.shadowBlur=36;ctx.shadowOffsetY=14;rr(x,y,w,h,24);ctx.fillStyle=P.card;ctx.fill();ctx.shadowColor='transparent';
+  ctx.save();rr(x,y,w,h,24);ctx.clip();
+  // the wipe: "before" on the right, the divider travels right → left and reveals "after"
+  const wp=easeOut(clamp((lt-BA_AT)/BA_WIPE)),dx=x+w-(w*wp);
+  // AFTER (screenshot) under everything
+  const box=drawShot(IMG['shot'+s.src],x,y,w,h,s);
+  // BEFORE on top, clipped to the part left of the divider... (right side = before)
+  ctx.save();ctx.beginPath();ctx.rect(x,y,dx-x,h);ctx.clip();
+  if(IMG['before'+s.src])drawShot(IMG['before'+s.src],x,y,w,h,{});
+  else{ctx.fillStyle=THEME==='tech'?'#0b1428':'#efece3';ctx.fillRect(x,y,w,h);drawDocCard(x+w*0.18,y+40,w*0.64,h-80,s.doc,s.requests||[],lt,0,1,true);}
+  ctx.restore();
+  ctx.restore();
+  // divider with a handle
+  if(wp>0&&wp<1){ctx.fillStyle='#ffffff';ctx.fillRect(dx-3,y,6,h);ctx.beginPath();ctx.arc(dx,y+h/2,34,0,7);ctx.fillStyle=P.yellow;ctx.fill();ctx.lineWidth=4;ctx.strokeStyle='#16181d';ctx.stroke();
+    ctx.fillStyle='#16181d';font(30,900);ctx.textAlign='center';ctx.fillText('⇆',dx,y+h/2+11);}
+  // labels
+  const tag=(txt,xx,col,a)=>{if(a<=0)return;ctx.save();ctx.globalAlpha=a;font(26,900);const tw=ctx.measureText(txt).width+40;rr(xx-tw,y+20,tw,48,24);ctx.fillStyle=col;ctx.fill();ctx.fillStyle='#16181d';ctx.textAlign='right';ctx.fillText(txt,xx-20,y+53);ctx.restore();};
+  font(26,900);const tA=ctx.measureText(s.afterLabel||'אחרי · מה קיבלו').width+40;
+  tag(s.beforeLabel||'לפני · מה ביקשו',x+w-24,'#ffffff',1-clamp((wp-0.2)*3));
+  tag(s.afterLabel||'אחרי · מה קיבלו',x+24+tA,P.yellow,clamp((wp-0.6)*3));
+  ctx.restore();
+  // what was asked → where it is in the product: numbered circles on the screenshot, numbered list beside it
+  ms.forEach((m,i)=>{const at=BA_AT+BA_WIPE+0.6+i*0.8,kk=appear(lt,at,0.45);if(kk<=0)return;
+    if(m.x!=null&&m.y!=null){const px=box.x+m.x*box.w,py=box.y+m.y*box.h,pr=(m.r||0.035)*box.w*(1+0.05*Math.sin((lt-at)*6))*back(kk);
+      ctx.save();ctx.globalAlpha=kk;ctx.beginPath();ctx.arc(px,py,pr,0,7);ctx.lineWidth=6;ctx.strokeStyle=P.yellow;ctx.stroke();
+      ctx.beginPath();ctx.arc(px+pr*0.72,py-pr*0.72,20,0,7);ctx.fillStyle=P.yellow;ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#16181d';ctx.stroke();
+      ctx.fillStyle='#16181d';font(22,900);ctx.textAlign='center';ctx.fillText(String(i+1),px+pr*0.72,py-pr*0.72+8);ctx.restore();}
+    const lx=120,ly=y+20+i*Math.min(110,(h-20)/Math.max(1,ms.length)),lw=listW;
+    ctx.save();ctx.globalAlpha=kk;ctx.translate(lx+lw/2,ly+40);ctx.scale(back(kk),back(kk));ctx.translate(-(lx+lw/2),-(ly+40));
+    rr(lx,ly,lw,80,20);ctx.fillStyle=P.card;ctx.fill();ctx.lineWidth=3;ctx.strokeStyle=P.yellow;ctx.stroke();
+    ctx.beginPath();ctx.arc(lx+lw-40,ly+40,22,0,7);ctx.fillStyle=P.yellow;ctx.fill();ctx.fillStyle='#16181d';font(24,900);ctx.textAlign='center';ctx.fillText(String(i+1),lx+lw-40,ly+48);
+    ctx.restore();
+    drawText('✓ '+m.text,lx+lw-76,ly+50,28,lw-100,{color:P.ink,weight:800,lt,at,lh:1.2});});
+  if(s.stamp){const at=BA_AT+BA_WIPE+0.8+ms.length*0.8,kk=appear(lt,at,0.4);if(kk>0){ctx.save();ctx.globalAlpha=kk;ctx.translate(x+w-210,y+h-90);ctx.rotate(-0.14);ctx.scale(1.6-0.6*back(kk),1.6-0.6*back(kk));
+    font(44,900);const tw=ctx.measureText(s.stamp).width+60;rr(-tw/2,-40,tw,80,14);ctx.lineWidth=7;ctx.strokeStyle='#2ec4b6';ctx.stroke();ctx.fillStyle='#2ec4b6';ctx.textAlign='center';ctx.fillText(s.stamp,0,15);ctx.restore();}}
+}
 function drawQuestion(s,lt,t){
   const y0=drawHeadlineBlock(s,lt);
   const p=s.persona||{img:'manager'};
@@ -752,28 +910,127 @@ function drawPeople(s,lt,t){
 
 /* ================= frame ================= */
 let T=0;
+
+/* ================= color grade: a final pass over every frame (also recorded) ================= */
+const LOOKS={
+ clean:    {name:'נקי',       c:1.04,sat:1.04,br:1.0, sep:0,   warm:['#ffffff',0],    lift:['#000000',0],    bloom:0.08,bloomTint:null,     vig:0.18,grain:0.02},
+ cinematic:{name:'קולנועי',   c:1.15,sat:1.08,br:0.98,sep:0,   warm:['#ff9a3c',0.28], lift:['#0b4f5c',0.16], bloom:0.16,bloomTint:null,     vig:0.38,grain:0.05},
+ neon:     {name:'ניאון',     c:1.14,sat:1.35,br:1.02,sep:0,   warm:['#ff2fd0',0.16], lift:['#003a55',0.16], bloom:0.55,bloomTint:null,     vig:0.42,grain:0.04},
+ film:     {name:'פילם חם',   c:1.06,sat:0.88,br:1.0, sep:0.14,warm:['#ffcf8a',0.16], lift:['#1a1208',0.10], bloom:0.20,bloomTint:'#ff5a3c',vig:0.32,grain:0.09},
+ cool:     {name:'קר ועסקי',  c:1.06,sat:0.95,br:1.01,sep:0,   warm:['#7fb4ff',0.14], lift:['#06142a',0.10], bloom:0.12,bloomTint:null,     vig:0.26,grain:0.03},
+ none:     null};
+let GRADE=null;
+function pickGrade(){const q=(location.search.match(/grade=([a-z]+)/)||[])[1];let g=q||STORY.grade||'auto';
+  if(g==='auto')g=THEME==='tech'?'neon':'clean';GRADE=g in LOOKS?g:'clean';}
+let gBuf=null,gSmall=null,gGrain=null;
+function gradeInit(){
+  gBuf=document.createElement('canvas');gBuf.width=W;gBuf.height=H;
+  gSmall=document.createElement('canvas');gSmall.width=W/4;gSmall.height=H/4;
+  gGrain=document.createElement('canvas');gGrain.width=gGrain.height=256;
+  const g=gGrain.getContext('2d'),im=g.createImageData(256,256);
+  for(let i=0;i<256*256;i++){const v=Math.floor(hash(i*7+3)*255);im.data[i*4]=im.data[i*4+1]=im.data[i*4+2]=v;im.data[i*4+3]=255;}
+  g.putImageData(im,0,0);
+}
+let gradeRecording=()=>false,gradePlaying=()=>false,gradeLevel=2,gradeMs=0,gradeN=0; // 2 = full, 1 = light (tint + vignette), 0 = off; drops on a slow computer, never while rendering a video
+function applyGrade(t){
+  const sg=sceneAt(t),L=LOOKS[sg.grade||(sg.type==='beforeafter'&&LOOKS[GRADE]?'clean':GRADE)];if(!L||gradeLevel===0)return;if(!gBuf)gradeInit();
+  const rec=gradeRecording(),full=gradeLevel===2||RENDER||rec,t0=performance.now();
+  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.direction='ltr';
+  // 1. contrast / saturation / brightness / sepia
+  if(full){const b=gBuf.getContext('2d');b.setTransform(1,0,0,1,0,0);b.filter='none';b.globalCompositeOperation='copy';b.drawImage(cv,0,0);
+    ctx.globalCompositeOperation='copy';
+    ctx.filter=`contrast(${L.c}) saturate(${L.sat}) brightness(${L.br})`+(L.sep?` sepia(${L.sep})`:'');
+    ctx.drawImage(gBuf,0,0);ctx.filter='none';}
+  // 2. split tone: warm highlights (soft light) and tinted lifted blacks (screen)
+  ctx.globalCompositeOperation='soft-light';ctx.globalAlpha=L.warm[1];ctx.fillStyle=L.warm[0];ctx.fillRect(0,0,W,H);
+  ctx.globalCompositeOperation='screen';ctx.globalAlpha=L.lift[1];ctx.fillStyle=L.lift[0];ctx.fillRect(0,0,W,H);
+  // 3. bloom / halation from the bright parts
+  if(full&&L.bloom>0){const sm=gSmall.getContext('2d');sm.globalCompositeOperation='copy';sm.filter='brightness(0.9) contrast(2.2) blur(6px)';sm.drawImage(cv,0,0,W/4,H/4);sm.filter='none';
+    if(L.bloomTint){sm.globalCompositeOperation='multiply';sm.fillStyle=L.bloomTint;sm.fillRect(0,0,W/4,H/4);}
+    ctx.globalCompositeOperation='screen';ctx.globalAlpha=L.bloom;ctx.imageSmoothingEnabled=true;ctx.drawImage(gSmall,0,0,W,H);}
+  // 4. vignette
+  if(L.vig>0){const vg=ctx.createRadialGradient(W/2,H/2,H*0.42,W/2,H/2,H*1.05);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,1)');
+    ctx.globalCompositeOperation='multiply';ctx.globalAlpha=L.vig;ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);}
+  // 5. film grain (moves 24 times a second, same frame always gets the same grain)
+  if(full&&L.grain>0){const f=Math.floor(t*24),ox=Math.floor(hash(f*3+1)*256),oy=Math.floor(hash(f*5+2)*256);
+    ctx.globalCompositeOperation='overlay';ctx.globalAlpha=L.grain;ctx.fillStyle=ctx.createPattern(gGrain,'repeat');
+    ctx.translate(-ox,-oy);ctx.fillRect(0,0,W+256,H+256);}
+  ctx.restore();
+  if(!RENDER&&!rec&&gradePlaying()){gradeMs=gradeMs*0.9+(performance.now()-t0)*0.1;if(++gradeN>45&&gradeMs>14){gradeLevel--;gradeN=0;gradeMs=0;}}
+}
+pickGrade();
+
+/* ================= motion graphics: shape transitions on the cuts, moving shapes ================= */
+const TRANS=['circle','stripes','blinds','slide','diamond'];
+function transShape(kind,g,seed){ // g: 0→1 covers the frame, 1→2 uncovers it
+  const cA=P.yellow,cB=THEME==='tech'?'#36e2ff':P.teal,cC=THEME==='tech'?'#0a1430':P.navy||'#1d2b53';
+  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;
+  if(kind==='circle'){const D=Math.hypot(W,H)*0.6,cx=W*(0.3+0.4*hash(seed)),cy=H*(0.3+0.4*hash(seed+1));
+    [[cA,0],[cC,0.18]].forEach(([c,d])=>{const gg=g-d;if(gg<=0)return;ctx.beginPath();
+      const rr0=D*easeInOut(gg<1?gg:Math.min(1,gg-1));if(gg<1){ctx.arc(cx,cy,rr0,0,7);}else{ctx.rect(0,0,W,H);ctx.moveTo(cx+rr0,cy);ctx.arc(cx,cy,rr0,0,Math.PI*2,true);} ctx.fillStyle=c;ctx.fill('evenodd');});}
+  else if(kind==='stripes'){const n=6,bw=W/n*1.5;[[cA,0],[cB,0.12],[cC,0.24]].forEach(([c,d])=>{for(let i=0;i<n+2;i++){const gg=clamp(g-d-i*0.03,0,2);if(gg<=0||gg>=2)continue;
+      const x0=gg<1?W+bw-(W+2*bw)*easeInOut(gg):W+bw-(W+2*bw),x1=gg<1?W+bw:W+bw-(W+2*bw)*easeInOut(gg-1);
+      const bx=(i-1)*bw*0.66;ctx.beginPath();ctx.moveTo(Math.max(x0,-bw)+0,0);ctx.lineTo(x1,0);ctx.lineTo(x1-bw*0.5,H);ctx.lineTo(Math.max(x0,-bw)-bw*0.5,H);ctx.closePath();ctx.fillStyle=c;ctx.globalAlpha=i%2?1:0.95;ctx.fill();break;}});}
+  else if(kind==='blinds'){const n=8,bh=H/n;for(let i=0;i<n;i++){const gg=clamp(g-i*0.04,0,2);let a=gg<1?easeInOut(gg):1-easeInOut(gg-1);if(a<=0)continue;
+      ctx.fillStyle=i%2?cA:cC;const y=i*bh;gg<1?ctx.fillRect(W-W*a,y,W*a+1,bh+1):ctx.fillRect(0,y,W*a+1,bh+1);}}
+  else if(kind==='slide'){[[cB,0],[cC,0.16]].forEach(([c,d])=>{const gg=clamp(g-d,0,2);if(gg<=0||gg>=2)return;const x=gg<1?W-W*easeInOut(gg):-W*easeInOut(gg-1);ctx.fillStyle=c;ctx.fillRect(x,0,W+1,H);});}
+  else{const D=Math.hypot(W,H)*0.75;[[cA,0],[cC,0.18]].forEach(([c,d])=>{const gg=g-d;if(gg<=0)return;const r=D*easeInOut(Math.min(1,gg<1?gg:gg-1));
+      const dia=(rad)=>{ctx.moveTo(W/2,H/2-rad);ctx.lineTo(W/2+rad,H/2);ctx.lineTo(W/2,H/2+rad);ctx.lineTo(W/2-rad,H/2);ctx.closePath();};
+      ctx.beginPath();if(gg<1)dia(r);else{ctx.rect(0,0,W,H);dia(r);}ctx.fillStyle=c;ctx.fill('evenodd');});}
+  ctx.restore();
+}
+const TR_LEN=0.32; // seconds on each side of the cut
+function drawTransition(s,lt){
+  if(!MOTION)return;
+  const last=s.i===scenes.length-1;
+  if(!last&&lt>s.dur-TR_LEN){transShape(s.trans||TRANS[s.i%TRANS.length],(lt-(s.dur-TR_LEN))/TR_LEN*0.999,s.i);}
+  else if(s.i>0&&lt<TR_LEN){const pv=scenes[s.i-1];transShape(pv.trans||TRANS[pv.i%TRANS.length],1+lt/TR_LEN,pv.i);}
+}
+const SHAPES=['ring','plus','tri','squiggle','dots','cross'];
+function drawShapes(s,lt,t){
+  if(!MOTION||s.type==='buzz')return;
+  const cols=[P.yellow,THEME==='tech'?'#36e2ff':P.teal,P.coral,P.purple];
+  for(let i=0;i<6;i++){const h=n=>hash(s.i*41+i*7+n);
+    const side=i%2?1:0,tx=side?W-80-h(1)*260:80+h(1)*260,ty=200+h(2)*(H-300);
+    const k=back(clamp((lt-0.1-i*0.06)/0.7)),fx=tx+Math.sin(t*0.6+i)*14,fy=ty+Math.cos(t*0.5+i*2)*12;
+    const x=(side?W+120:-120)+(fx-(side?W+120:-120))*k,y=H/2+(fy-H/2)*k,rot=t*(0.3+h(3)*0.5)*(i%3?1:-1),sz=26+h(4)*46,c=cols[Math.floor(h(5)*cols.length)];
+    ctx.save();ctx.globalAlpha=0.55*clamp(k)*Math.min(1,(s.dur-lt)/0.4);ctx.translate(x,y);ctx.rotate(rot);ctx.strokeStyle=c;ctx.fillStyle=c;ctx.lineWidth=6;ctx.lineCap='round';
+    const kind=SHAPES[Math.floor(h(6)*SHAPES.length)];ctx.beginPath();
+    if(kind==='ring'){ctx.arc(0,0,sz*0.6,0,7);ctx.stroke();}
+    else if(kind==='plus'){ctx.moveTo(-sz/2,0);ctx.lineTo(sz/2,0);ctx.moveTo(0,-sz/2);ctx.lineTo(0,sz/2);ctx.stroke();}
+    else if(kind==='cross'){ctx.moveTo(-sz/2.5,-sz/2.5);ctx.lineTo(sz/2.5,sz/2.5);ctx.moveTo(sz/2.5,-sz/2.5);ctx.lineTo(-sz/2.5,sz/2.5);ctx.stroke();}
+    else if(kind==='tri'){ctx.moveTo(0,-sz/2);ctx.lineTo(sz/2,sz/2.4);ctx.lineTo(-sz/2,sz/2.4);ctx.closePath();ctx.stroke();}
+    else if(kind==='squiggle'){for(let j=0;j<=24;j++){const xx=-sz+j*sz/12,yy=Math.sin(j*0.9+t*3)*sz*0.18;j?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy);}ctx.stroke();}
+    else{for(let a=0;a<3;a++)for(let b=0;b<3;b++){ctx.beginPath();ctx.arc((a-1)*sz*0.4,(b-1)*sz*0.4,4,0,7);ctx.fill();}}
+    ctx.restore();}
+}
 function draw(t){
-  t=clamp(t,0,TOTAL-0.001);const s=sceneAt(t),lt=t-s.start;
+  t=clamp(t,0,TOTAL-0.001);const s=sceneAt(t),lt=t-s.start;SC0=s.start;
   ctx.setTransform(1,0,0,1,0,0);ctx.direction='rtl';
   drawPaper(t);
   const last=s.i===scenes.length-1;
-  const inK=easeOut(lt/0.45), outK=last?0:easeInOut((lt-(s.dur-0.35))/0.35);
-  const z=1+0.025*(lt/s.dur);
+  drawShapes(s,lt,t);
+  const inK=MOTION?1:easeOut(lt/0.45), outK=(last||MOTION)?0:easeInOut((lt-(s.dur-0.35))/0.35);
+  // a light zoom pulse on every beat in scenes with drums (stations, buzz, peaks)
+  const ph=((t%(GRID*2))+GRID*2)%(GRID*2),drums=s.type==='buzz'||!!s.tool||s.type==='kpi'||s.mood==='groove'||s.mood==='peak';
+  const z=(1+0.025*(lt/s.dur))*(1+(drums&&!last?0.007*Math.exp(-ph*9):0));
   ctx.save();
   ctx.translate(W/2,H/2);ctx.scale(z,z);ctx.translate(-W/2+(1-inK)*-90+outK*140,-H/2);
   ctx.globalAlpha=Math.min(inK,1-outK);
-  if(s.type==='buzz')drawBuzzScene(s,lt,t);else if(s.type==='title')drawTitle(s,lt,t);else if(s.type==='question')drawQuestion(s,lt,t);else if(s.type==='rules')drawRules(s,lt,t);else if(s.type==='kpi')drawKpis(s,lt,t);else if(s.type==='people')drawPeople(s,lt,t);else if(s.type==='row')drawRow(s,lt,t);else if(s.type==='summary')drawSummary(s,lt,t);else drawStep(s,lt,t);
+  if(s.type==='buzz')drawBuzzScene(s,lt,t);else if(s.type==='brief')drawBrief(s,lt,t);else if(s.type==='beforeafter')drawBeforeAfter(s,lt,t);else if(s.type==='title')drawTitle(s,lt,t);else if(s.type==='question')drawQuestion(s,lt,t);else if(s.type==='rules')drawRules(s,lt,t);else if(s.type==='kpi')drawKpis(s,lt,t);else if(s.type==='people')drawPeople(s,lt,t);else if(s.type==='row')drawRow(s,lt,t);else if(s.type==='summary')drawSummary(s,lt,t);else drawStep(s,lt,t);
   ctx.restore();
   drawHeader(s,lt,t);drawBuzz(s,lt,t);
   // whip flash between scenes
-  if(!last&&lt>s.dur-0.12){ctx.fillStyle=`rgba(255,255,255,${(lt-(s.dur-0.12))/0.12*0.6})`;ctx.fillRect(0,0,W,H);}
+  if(!MOTION&&!last&&lt>s.dur-0.12){ctx.fillStyle=`rgba(255,255,255,${(lt-(s.dur-0.12))/0.12*0.6})`;ctx.fillRect(0,0,W,H);}
+  drawTransition(s,lt);
+  applyGrade(t);
   if(t<0.5){ctx.fillStyle=`rgba(0,0,0,${1-t/0.5})`;ctx.fillRect(0,0,W,H);}
 }
 window.seek=t=>{T=t;draw(T);};
 window.isReady=()=>imgsReady>=imgsTotal;
 
 /* ================= audio ================= */
-let voiceOn=true,musicOn=true,heVoice=null,ac=null,musicBus=null,sfx=null,narrBus=null,recDest=null,ttsCap=null,dlCap=null;
+let padBus=null,vDest=null,voiceOn=true,musicOn=true,heVoice=null,ac=null,musicBus=null,sfx=null,narrBus=null,recDest=null,ttsCap=null,dlCap=null;
 /* Claude's capabilities (voice, downloads) appear a moment after the page starts: wait for them, up to 10 s */
 if(!RENDER){let tries=0;const hook=()=>{
   if(window.claude&&window.claude.use){
@@ -813,7 +1070,7 @@ function audioInit(){
   if(ac)return;ac=new (window.AudioContext||window.webkitAudioContext)();
   recDest=ac.createMediaStreamDestination();
   const out=ac.createGain();out.connect(ac.destination);out.connect(recDest);
-  musicBus=ac.createGain();musicBus.gain.value=0;
+  musicBus=ac.createGain();musicBus.gain.value=0;padBus=ac.createGain();padBus.connect(musicBus);
   // light room reverb + echo for the soundtrack
   const conv=ac.createConvolver();const len=ac.sampleRate*2.2,ir=ac.createBuffer(2,len,ac.sampleRate);
   for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3);}conv.buffer=ir;
@@ -828,7 +1085,7 @@ function audioInit(){
 }
 
 /* ===== soundtrack: composed for this film, follows its scenes and ends on the last frame ===== */
-const BPM=STORY.bpm||(THEME==='tech'?112:96), STEP=60/BPM/2, BAR=STEP*8;
+const BPM=60/(GRID*2), STEP=GRID, BAR=STEP*8;
 const midi=n=>440*Math.pow(2,(n-69)/12);
 const CH={Am:[57,60,64],F:[53,57,60],C:[48,52,55],G:[55,59,62],Dm:[50,53,57],Em:[52,55,59]};
 const PENTA=[57,60,62,64,67,69,72,74,76,79];
@@ -836,7 +1093,8 @@ function moodOf(s){
   if(s.mood)return {calm:1,build:2,groove:3,peak:4,intro:0,outro:2}[s.mood]??2;
   if(s.type==='buzz')return 4;
   if(s.type==='title')return 0;
-  if(s.type==='question'||s.type==='people'||s.type==='rules')return 1;
+  if(s.type==='question'||s.type==='people'||s.type==='rules'||s.type==='brief')return 1;
+  if(s.type==='beforeafter')return 3;
   if(s.type==='kpi'||s.type==='row')return 4;
   if(s.type==='summary')return 2;
   if(s.chapter==='המסלול')return 2;
@@ -846,10 +1104,37 @@ let nextStep=0,lastMusicT=-1,extSrc=null,extOffsetAt=0;
 function musicReset(){nextStep=Math.ceil(T/STEP);if(extSrc){try{extSrc.stop();}catch(e){}extSrc=null;}}
 function env(node,t0,a,peak,dur,rel){node.gain.setValueAtTime(0.0001,t0);node.gain.exponentialRampToValueAtTime(peak,t0+a);node.gain.setValueAtTime(peak,t0+Math.max(a,dur-rel));node.gain.exponentialRampToValueAtTime(0.0001,t0+dur);}
 function voice(f,t0,dur,type,peak,a=0.01,rel=0.2,cut=0,detune=0){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;o.detune.value=detune;
-  let n=o;if(cut){const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=cut;o.connect(lp);n=lp;}n.connect(g);g.connect(musicBus);env(g,t0,a,peak,dur,rel);o.start(t0);o.stop(t0+dur+0.05);}
-function noise(t0,dur,peak,hp=7000){const b=ac.createBuffer(1,Math.ceil(ac.sampleRate*dur),ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
-  const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();f.type='highpass';f.frequency.value=hp;s.buffer=b;s.connect(f);f.connect(g);g.connect(musicBus);env(g,t0,0.003,peak,dur,dur*0.8);s.start(t0);}
-function kick(t0){const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(140,t0);o.frequency.exponentialRampToValueAtTime(45,t0+0.18);g.gain.setValueAtTime(0.5,t0);g.gain.exponentialRampToValueAtTime(0.0001,t0+0.3);o.connect(g);g.connect(musicBus);o.start(t0);o.stop(t0+0.32);}
+  let n=o;if(cut){const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=cut;o.connect(lp);n=lp;}n.connect(g);g.connect(vDest||musicBus);env(g,t0,a,peak,dur,rel);o.start(t0);o.stop(t0+dur+0.05);}
+function noise(t0,dur,peak,hp=7000,lp=0){const b=ac.createBuffer(1,Math.ceil(ac.sampleRate*dur),ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();f.type='highpass';f.frequency.value=hp;s.buffer=b;s.connect(f);if(lp){const l2=ac.createBiquadFilter();l2.type='lowpass';l2.frequency.value=lp;f.disconnect();f.connect(l2);l2.connect(g);}else f.connect(g);g.connect(musicBus);env(g,t0,0.003,peak,dur,dur*0.8);s.start(t0);}
+function kick(t0,v=0.5){if(GEN.pump&&padBus){padBus.gain.cancelScheduledValues(t0);padBus.gain.setValueAtTime(0.25,t0);padBus.gain.linearRampToValueAtTime(1,t0+STEP*1.7);}const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(GEN.kickF||140,t0);o.frequency.exponentialRampToValueAtTime(45,t0+0.18);g.gain.setValueAtTime(v,t0);g.gain.exponentialRampToValueAtTime(0.0001,t0+0.3);o.connect(g);g.connect(musicBus);o.start(t0);o.stop(t0+0.32);}
+/* ===== music styles (trending short-video sounds) ===== */
+const KITS={
+ future:{pump:1,sev:1,kickF:150,lead:['pluck','saw','glass'],pad:['saw','air'],
+  drums(st,w,b,lvl,sb){kick(w);if(st===2||st===6){noise(w,0.12,0.08,1400);noise(w+0.01,0.1,0.06,1800);}if(st%2===1)noise(w,0.16,lvl>=4?0.05:0.04,6500);noise(w,0.03,0.022,9000);noise(w+STEP/2,0.03,0.018,9000);},
+  bass(st,ch,w,lvl){if(st%2===1){voice(midi(ch[0]-12),w,STEP*0.8,'sawtooth',0.1,0.005,0.08,900);voice(midi(ch[0]-24),w,STEP*0.8,'sine',0.14,0.005,0.08);}},
+  stab(st,ch,w,lvl){if(lvl>=3&&(st===1||st===4||st===7))ch.forEach(n=>{voice(midi(n+12),w,STEP*0.7,'sawtooth',0.022,0.003,0.1,3200,-8);voice(midi(n+12),w,STEP*0.7,'sawtooth',0.022,0.003,0.1,3200,8);});}},
+ trap:{pump:0,sev:1,kickF:120,lead:['bell','glass','square'],pad:['air','warm'],
+  drums(st,w,b,lvl,sb){const roll=sb%4===3&&st>=6;if(st===0||(st===3&&sb%2)||(st===5&&!(sb%2)))kick(w,0.45);if(st===4){noise(w,0.18,0.1,1200);noise(w+0.015,0.15,0.07,1600);}
+    const n=roll?3:2;for(let i=0;i<n;i++)noise(w+i*STEP/n,0.025,0.03,8500);if(st===7&&sb%2)noise(w,0.25,0.03,6000);},
+  bass(st,ch,w,lvl){if(st===0||(st===3&&lvl>=3)){const f=midi(ch[0]-24),o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(f*(st===3?1.5:1),w);o.frequency.exponentialRampToValueAtTime(f,w+0.08);o.connect(g);g.connect(musicBus);env(g,w,0.005,0.26,STEP*(st===0?2.6:1.4),0.25);o.start(w);o.stop(w+STEP*3+0.3);}},
+  stab(){}},
+ lofi:{pump:0,sev:1,swing:0.22,kickF:110,lead:['bell','glass'],pad:['warm'],cut:0.6,
+  drums(st,w,b,lvl,sb){if(st===0||st===5)kick(w,0.38);if(st===2||st===6)noise(w,0.1,0.05,900,4000);noise(w,0.03,st%2?0.014:0.02,7000);},
+  bass(st,ch,w,lvl){if(st===0||st===3)voice(midi(ch[0]-24),w,STEP*2.6,'sine',0.15,0.02,0.3);},
+  stab(st,ch,w,lvl){if(st===0||st===5)ch.forEach((n,j)=>{voice(midi(n),w+j*0.012,STEP*3,'triangle',0.03,0.004,0.5,1800);voice(midi(n)*2,w+j*0.012,STEP*1.5,'sine',0.008,0.004,0.3);});}},
+ synthwave:{pump:0,sev:1,kickF:130,lead:['saw','square'],pad:['saw'],
+  drums(st,w,b,lvl,sb){if(st===0||st===4)kick(w,0.5);if(st===2||st===6){noise(w,0.35,0.11,900,6000);}noise(w,0.03,0.025,9000);},
+  bass(st,ch,w,lvl){[0,0.5].forEach(o=>voice(midi(ch[0]-24+((st*2+o*2)%4===2?12:0)),w+o*STEP,STEP*0.45,'sawtooth',0.07,0.003,0.05,700));},
+  stab(){}},
+ afro:{pump:1,sev:1,kickF:120,lead:['bell','pluck'],pad:['warm','air'],
+  drums(st,w,b,lvl,sb){if(st%2===0)kick(w,0.42);[0,0.5].forEach(o=>noise(w+o*STEP,0.025,o?0.016:0.024,9500));
+    if(st===3||st===7){const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(st===3?320:240,w);o.frequency.exponentialRampToValueAtTime(st===3?180:140,w+0.12);o.connect(g);g.connect(musicBus);env(g,w,0.002,0.12,0.12,0.1);o.start(w);o.stop(w+0.3);}
+    if(st===5)noise(w,0.04,0.05,3000);},
+  bass(st,ch,w,lvl){if(st===0||st===3||st===6)voice(midi(ch[0]-24+(st===6?7:0)),w,STEP*1.2,'triangle',0.16,0.006,0.12,800);},
+  stab(st,ch,w,lvl){if(lvl>=3&&(st===2||st===5))ch.slice(0,2).forEach(n=>lead(midi(n+12),w,STEP,'bell',0.03));}},
+ classic:{pump:0,sev:0}};
+let GEN=KITS[GENRE];
 /* every scene gets its own arrangement: key, chord progression, drum and bass pattern, lead and pad sound; the melody is generated per bar, so nothing repeats */
 const SCALE=[0,2,3,5,7,8,10];
 const DPROGS=[[0,5,2,6],[0,3,4,0],[5,6,0,0],[0,6,5,6],[3,4,0,5],[0,2,5,4],[5,3,0,4],[0,4,5,3,0,6,5,4],[3,0,4,5],[0,5,3,6,0,5,4,4]];
@@ -865,10 +1150,10 @@ function musicPlan(){
     const k=(s.chapter||s.type)+'|'+(s.tool||'');if(k!==lastKey){chap++;lastKey=k;}
     const h=n=>Math.floor(hash(i*97+n*13+7)*1000);
     return {key:KEYS[chap%KEYS.length],prog:DPROGS[(s.prog??(h(1)))%DPROGS.length],drum:DRUMS[h(2)%DRUMS.length],bass:BASS[h(3)%BASS.length],
-      lead:LEADS[(chap+h(4))%LEADS.length],pad:PADS[h(5)%PADS.length],octLead:h(6)%2,swing:h(7)%3===0};});
+      lead:(GEN.lead||LEADS)[(chap+h(4))%(GEN.lead||LEADS).length],pad:(GEN.pad||PADS)[h(5)%(GEN.pad||PADS).length],octLead:h(6)%2,swing:h(7)%3===0};});
 }
 try{musicPlan();}catch(e){}
-function triad(deg,key){const n=[0,2,4].map(j=>{const d=deg+j;return 57+key+SCALE[d%7]+12*Math.floor(d/7);});return n;}
+function triad(deg,key){const n=(GEN.sev?[0,2,4,6]:[0,2,4]).map(j=>{const d=deg+j;return 57+key+SCALE[d%7]+12*Math.floor(d/7);});return n;}
 function scaleNote(idx,key){const d=((idx%7)+7)%7,o=Math.floor(idx/7);return 57+key+SCALE[d]+12*o;}
 function lead(f,t0,dur,kind,peak){
   if(kind==='pluck'){voice(f,t0,dur*0.9,'triangle',peak*1.2,0.004,dur*0.8,3000);voice(f*2,t0,dur*0.5,'sine',peak*0.3,0.003,dur*0.4);}
@@ -892,18 +1177,21 @@ function playStep(k,when){
       fin.forEach(n=>{voice(midi(n),when,len,'sawtooth',0.035,0.4,len*0.7,1400,-6);voice(midi(n),when,len,'sawtooth',0.035,0.4,len*0.7,1400,6);});
       voice(midi(45),when,len,'sine',0.18,0.02,len*0.8);voice(midi(76),when,2.2,'sine',0.06,0.005,2);noise(when,1.6,0.05,5000);}
     return;}
-  if(P.swing&&st%2===1)when+=STEP*0.12;
+  if(st%2===1&&(GEN.swing||P.swing&&GENRE==='classic'))when+=STEP*(GEN.swing||0.12);
   const deg=P.prog[sb%P.prog.length],ch=triad(deg,P.key);
   const prog01=Math.min(1,(ft-s.start)/Math.max(1,s.dur)); // filter opens through the scene
-  const cut=(lvl>=4?2400:lvl>=3?1700:1100)+prog01*900;
-  if(st===0)pad(ch,when,BAR*1.05,P.pad,lvl===0?0.028:0.02,cut);
+  const cut=((lvl>=4?2400:lvl>=3?1700:1100)+prog01*900)*(GEN.cut||1);
+  vDest=padBus;if(st===0)pad(ch,when,BAR*1.05,P.pad,(lvl===0?0.028:0.02)*(GEN.sev?0.8:1),cut);if(GEN.stab)GEN.stab(st,ch,when,lvl);vDest=null;
+  if(GENRE==='lofi'&&st===0)noise(when,BAR,0.012,1500,5000); // vinyl hiss
   // bass
-  if(lvl>=2&&P.bass.includes(st)){const root=ch[0]-24+(st===P.bass[P.bass.length-1]&&lvl>=3&&sb%2?7:0);voice(midi(root),when,STEP*(lvl>=3?0.9:2.5),'triangle',0.17,0.008,0.12,700);}
+  if(GEN.bass){if(lvl>=2)GEN.bass(st,ch,when,lvl);}
+  else if(lvl>=2&&P.bass.includes(st)){const root=ch[0]-24+(st===P.bass[P.bass.length-1]&&lvl>=3&&sb%2?7:0);voice(midi(root),when,STEP*(lvl>=3?0.9:2.5),'triangle',0.17,0.008,0.12,700);}
   if(lvl===1&&st===0)voice(midi(ch[0]-24),when,BAR,'sine',0.1,0.05,0.6);
   // drums (fill on the last bar before the next scene)
   const nx=scenes[s.i+1],toNext=nx?nx.start-ft:99,fill=lvl>=3&&toNext<=BAR+0.001;
   if(lvl>=3){const D=P.drum;
     if(fill&&st>=4){noise(when,0.09,0.06+0.015*(st-4),1500);if(st===7)noise(when+STEP/2,0.08,0.11,1500);}
+    else if(GEN.drums)GEN.drums(st,when,STEP,lvl,sb);
     else{if(D.k.includes(st))kick(when);if(D.s.includes(st))noise(when,0.13,0.075,1700);if(D.c&&D.c.includes(st)){noise(when,0.05,0.06,1200);noise(when+0.012,0.05,0.05,1200);}
       if(D.h.includes(st))noise(when,0.035,lvl>=4?0.05:0.035,8500);if(D.o&&D.o.includes(st))noise(when,0.22,0.035,7000);}}
   else if(lvl===2&&(st===2||st===6))noise(when,0.03,0.025,9000);
@@ -939,6 +1227,7 @@ function whoosh(){if(!ac||!musicOn)return;const t0=ac.currentTime,len=0.45,b=ac.
 
 /* ================= player ================= */
 let playing=false,last=0,curScene=-1,recorder=null,prevT=0,holdScene=-1,held=0;
+gradeRecording=()=>!!(recorder&&recorder.state==='recording');gradePlaying=()=>playing;
 const ui=document.getElementById('ui');
 function setPlay(p){playing=p;document.getElementById('bPlay').textContent=p?'השהיה':'המשך';
   if(ttsCap){try{p?ttsCap.resume():ttsCap.pause();}catch(e){}}
@@ -968,6 +1257,9 @@ else{
   const sel=document.getElementById('sAud');sel.value=audience;sel.onchange=()=>{audience=sel.value;};
   const selV=document.getElementById('sVoice');selV.onchange=()=>{voiceChoice=selV.value;try{localStorage.setItem('etlVoice',voiceChoice);}catch(e){}stopSpeech();const s=sceneAt(T);if(playing)say(s);};
   const selT=document.getElementById('sTheme');selT.value=THEME;selT.onchange=()=>{applyTheme(selT.value);};
+  const selM=document.getElementById('sGenre');Object.keys(GENRES).forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent='מוזיקה: '+GENRES[k].name;selM.appendChild(o);});selM.value=GENRE;
+  selM.onchange=()=>{const u=new URL(location.href);u.searchParams.set('genre',selM.value);u.searchParams.set('grade',GRADE);u.searchParams.set('cut',CUT);location.href=u.toString();};
+  const selG=document.getElementById('sGrade');Object.keys(LOOKS).forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent='מראה: '+(LOOKS[k]?LOOKS[k].name:'בלי');selG.appendChild(o);});selG.value=GRADE;selG.onchange=()=>{GRADE=selG.value;draw(T);};
   const selC=document.getElementById('sCut');selC.value=CUT;selC.onchange=()=>{stopSpeech();buildTimeline(selC.value);T=0;curScene=-1;musicReset();setPlay(true);};
   document.getElementById('bVoice').onclick=e=>{askClaudeVoice();voiceOn=!voiceOn;e.currentTarget.classList.toggle('on',voiceOn);if(!voiceOn)stopSpeech();};
   document.getElementById('bMusic').onclick=e=>{musicOn=!musicOn;e.currentTarget.classList.toggle('on',musicOn);};
